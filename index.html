@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d">
+<title>Lubritec</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{overflow-x:hidden}
+  body{background:#0b0b0d;color:#f5f2ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100dvh;padding-bottom:92px}
+  .wrap{max-width:520px;margin:0 auto;padding:20px 18px 8px}
+  header{display:flex;align-items:center;gap:6px;padding:6px 0 22px}
+  .logo-gota{width:34px;height:34px;flex:none}
+  .logo-nome{font-size:26px;font-weight:900;letter-spacing:.5px}
+  .logo-nome b{color:#ff8a00;font-weight:900}
+  .sync{margin-left:auto;font-size:11px;color:#9a958c;text-align:right;line-height:1.35}
+  h1{font-size:30px;font-weight:900;line-height:1.15;margin-bottom:6px}
+  .sub{color:#b7b1a6;font-size:15px;line-height:1.45;margin-bottom:20px}
+  .card{background:#16161a;border:1px solid #26262c;border-radius:20px;padding:20px;margin-bottom:16px}
+  label{display:block;font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#9a958c;margin:16px 0 8px}
+  label:first-child{margin-top:0}
+  input{width:100%;background:#0f0f12;border:1px solid #2c2c33;border-radius:14px;color:#f5f2ec;font-size:20px;font-weight:700;padding:14px;outline:none}
+  input:focus{border-color:#ff8a00}
+  .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+  .chip{background:#0f0f12;border:1px solid #2c2c33;border-radius:14px;padding:12px 2px;text-align:center;cursor:pointer;color:#f5f2ec;font-family:inherit}
+  .chip strong{display:block;font-size:17px}
+  .chip span{display:block;font-size:11px;color:#9a958c;margin-top:2px}
+  .chip.ativo{border-color:#ff8a00;background:#241708}
+  .esperado{color:#ffb35c;font-size:15px;font-weight:700;margin-top:12px;min-height:20px}
+  .btn{display:block;width:100%;border:0;border-radius:16px;padding:18px;font-size:17px;font-weight:900;letter-spacing:.4px;cursor:pointer;font-family:inherit;text-align:center}
+  .btn-laranja{background:linear-gradient(90deg,#ffb300,#ff7a00);color:#161006}
+  .btn-cinza{background:#222228;color:#f5f2ec}
+  .btn-vermelho{background:#2a1214;color:#ff6b6b;border:1px solid #5c2226}
+  .btn+.btn{margin-top:10px}
+  .contador{text-align:center;padding:8px 0 2px}
+  .contador .dia{font-size:44px;font-weight:900;line-height:1.05}
+  .contador .relogio{font-size:22px;font-weight:800;color:#ffb35c;font-variant-numeric:tabular-nums;margin-top:6px}
+  .contador .detalhe{color:#b7b1a6;font-size:14px;margin-top:10px;line-height:1.5}
+  .barra{height:10px;background:#26262c;border-radius:99px;overflow:hidden;margin:18px 0 4px}
+  .barra i{display:block;height:100%;background:linear-gradient(90deg,#ffb300,#ff7a00);border-radius:99px;transition:width .6s}
+  .selo{display:inline-block;font-size:12px;font-weight:900;letter-spacing:1px;padding:6px 12px;border-radius:99px;text-transform:uppercase}
+  .selo.verde{background:#0e2a1a;color:#3ddc84;border:1px solid #1d5c38}
+  .selo.amarelo{background:#2c2307;color:#ffd23f;border:1px solid #6b5510}
+  .selo.vermelho{background:#2c1012;color:#ff6b6b;border:1px solid #6e242a}
+  .linha-resultado{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:16px 0;border-bottom:1px solid #26262c}
+  .linha-resultado:last-of-type{border-bottom:0}
+  .linha-resultado .rotulo{font-size:16px;font-weight:700}
+  .linha-resultado .rotulo small{display:block;color:#9a958c;font-weight:500;font-size:12px;margin-top:3px}
+  .linha-resultado .valor{font-size:34px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .linha-resultado .valor small{font-size:14px;color:#b7b1a6;font-weight:700}
+  .gt{background:#16161a;border:1px solid #26262c;border-radius:20px;padding:22px;text-align:center;margin:16px 0}
+  .gt .titulo{font-size:13px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#9a958c}
+  .gt .numero{font-size:56px;font-weight:900;line-height:1.1;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+  .gt .numero small{font-size:18px;color:#b7b1a6}
+  .gt .meta{color:#b7b1a6;font-size:14px}
+  .verde-txt{color:#3ddc84}.amarelo-txt{color:#ffd23f}.vermelho-txt{color:#ff6b6b}
+  .hist-item{display:flex;align-items:center;gap:12px;background:#16161a;border:1px solid #26262c;border-radius:16px;padding:16px;margin-bottom:10px;cursor:pointer}
+  .ponto{width:14px;height:14px;border-radius:50%;flex:none}
+  .ponto.verde{background:#3ddc84}.ponto.amarelo{background:#ffd23f}.ponto.vermelho{background:#ff5252}
+  .hist-item .meio{flex:1;min-width:0}
+  .hist-item .meio strong{font-size:16px}
+  .hist-item .meio span{display:block;color:#9a958c;font-size:13px;margin-top:2px}
+  .hist-item .dir{text-align:right}
+  .hist-item .dir strong{font-size:18px}
+  .hist-item .dir span{display:block;color:#9a958c;font-size:12px}
+  .vazio{color:#9a958c;text-align:center;padding:36px 10px;line-height:1.6}
+  .filtros{display:flex;gap:8px;margin-bottom:14px}
+  .filtro{flex:1;background:#16161a;border:1px solid #26262c;color:#b7b1a6;border-radius:12px;padding:11px 2px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit}
+  .filtro.ativo{color:#161006;background:#ffb300;border-color:#ffb300}
+  nav{position:fixed;left:0;right:0;bottom:0;background:#101013;border-top:1px solid #26262c;display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:10}
+  nav button{flex:1;background:none;border:0;color:#9a958c;font-family:inherit;font-size:13px;font-weight:800;padding:14px 0 12px;cursor:pointer}
+  nav button.ativo{color:#ffb300}
+  .oculto{display:none!important}
+  .aviso{font-size:13px;color:#9a958c;text-align:center;margin-top:12px;line-height:1.5}
+  .erro{color:#ff6b6b;font-weight:700;font-size:14px;margin-top:12px;min-height:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg class="logo-gota" viewBox="0 0 512 512" aria-hidden="true"><path d="M256 40 C256 40 96 228 96 330 a160 160 0 0 0 320 0 C416 228 256 40 256 40 Z" fill="none" stroke="#ff8a00" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    <div class="logo-nome">LUBRI<b>TEC</b></div>
+    <div class="sync" id="syncStatus"></div>
+  </header>
+
+  <!-- CICLO -->
+  <section id="viewCiclo">
+    <div id="abrirBox">
+      <h1>Abrir ciclo</h1>
+      <p class="sub">Colocou óleo na caixa? Lança aqui. Padrão: cada 200 L tem que durar 5 dias.</p>
+      <div class="card">
+        <label for="dataInicio">Data que colocou</label>
+        <input type="date" id="dataInicio">
+        <label>Quantidade na caixa</label>
+        <div class="chips" id="chips"></div>
+        <input type="number" id="litros" inputmode="decimal" min="1" placeholder="Litros (ex.: 400)">
+        <div class="esperado" id="esperado"></div>
+        <div class="erro" id="erroAbrir"></div>
+      </div>
+      <button class="btn btn-laranja" id="btnAbrir">ABRIR CICLO</button>
+    </div>
+
+    <div id="abertoBox" class="oculto">
+      <h1>Ciclo rodando</h1>
+      <p class="sub" id="abertoSub"></p>
+      <div class="card">
+        <div class="contador">
+          <div class="dia" id="contadorDia"></div>
+          <div class="relogio" id="contadorRelogio"></div>
+          <div class="barra"><i id="barraProgresso"></i></div>
+          <div class="detalhe" id="contadorDetalhe"></div>
+        </div>
+      </div>
+      <button class="btn btn-laranja" id="btnIrFechar">FECHAR CICLO</button>
+      <button class="btn btn-cinza" id="btnCancelarCiclo">Cancelar este ciclo</button>
+    </div>
+
+    <div id="fecharBox" class="oculto">
+      <h1>Fechar ciclo</h1>
+      <p class="sub" id="fecharSub"></p>
+      <div class="card">
+        <label for="dataFim">Data que acabou</label>
+        <input type="date" id="dataFim">
+        <label for="diasDurou">Ou quantos dias durou</label>
+        <input type="number" id="diasDurou" inputmode="numeric" min="1" placeholder="Ex.: 4">
+        <label for="toneladasDia">Toneladas de cana moídas por dia</label>
+        <input type="number" id="toneladasDia" inputmode="decimal" min="0" placeholder="Ex.: 20000">
+        <div class="esperado" id="previa"></div>
+        <div class="erro" id="erroFechar"></div>
+      </div>
+      <button class="btn btn-laranja" id="btnConfirmarFechar">FECHAR E VER RESULTADO</button>
+      <button class="btn btn-cinza" id="btnVoltarAberto">Voltar</button>
+    </div>
+
+    <div id="resultadoBox" class="oculto">
+      <h1>Resultado do ciclo</h1>
+      <p class="sub" id="resultadoSub"></p>
+      <div id="resultadoCorpo"></div>
+      <button class="btn btn-laranja" id="btnProximo">ABRIR O PRÓXIMO CICLO</button>
+      <button class="btn btn-cinza" id="btnPdfResultado">Baixar PDF dos resultados</button>
+    </div>
+  </section>
+
+  <!-- HISTÓRICO -->
+  <section id="viewHistorico" class="oculto">
+    <h1>Histórico</h1>
+    <p class="sub">Verde trabalhando certo, amarelo atenção, vermelho ponto crítico.</p>
+    <div class="filtros" id="filtros">
+      <button class="filtro ativo" data-filtro="todos">Todos</button>
+      <button class="filtro" data-filtro="verde">Verde</button>
+      <button class="filtro" data-filtro="amarelo">Amarelo</button>
+      <button class="filtro" data-filtro="vermelho">Vermelho</button>
+    </div>
+    <div id="listaHistorico"></div>
+    <button class="btn btn-laranja" id="btnPdfHistorico">Baixar PDF dos resultados</button>
+    <p class="aviso">O PDF sai com todos os ciclos fechados, para mandar para a gerência.</p>
+  </section>
+</div>
+
+<nav>
+  <button id="navCiclo" class="ativo">Ciclo</button>
+  <button id="navHistorico">Histórico</button>
+</nav>
+
+<script src="config.js"></script>
+<script>
+"use strict";
+/* ===== Regras do Lubritec =====
+   Padrão: 200 L = 5 dias (40 L/dia). Meta: 4 a 5 g/t. Densidade: 0,90.
+   Fechar no mesmo dia = 1 dia de ciclo, nunca 0. */
+const PADRAO_L_DIA = 40, META_MIN = 4, META_MAX = 5, DENSIDADE = 0.90;
+const CHAVE = "lubritec-ciclos-v1";
+
+function diasEsperados(litros){ return litros / PADRAO_L_DIA; }
+function calcular(litros, dias, toneladasDia){
+  const d = Math.max(1, Math.round(dias));
+  const litrosDia = litros / d;
+  const litrosHora = litrosDia / 24;
+  const mlSegundo = litrosDia * 1000 / 86400;
+  const kg = litros * DENSIDADE;
+  let gt = null, toneladasTotal = null;
+  if (toneladasDia > 0){
+    toneladasTotal = toneladasDia * d;
+    gt = kg * 1000 / toneladasTotal;
+  }
+  let cor = "verde";
+  const razao = litrosDia / PADRAO_L_DIA;
+  if (razao > 1.25 || (gt !== null && gt > META_MAX * 1.25)) cor = "vermelho";
+  else if (razao > 1 || (gt !== null && gt > META_MAX)) cor = "amarelo";
+  return { dias: d, litrosDia, litrosHora, mlSegundo, kg, gt, toneladasTotal, cor };
+}
+/* mesmo dia = 1 dia de ciclo; dia 2 até dia 3 = 1 dia rodado. Mínimo sempre 1. */
+function diasDoCiclo(inicioISO, fimISO){
+  const a = new Date(inicioISO + "T12:00:00"), b = new Date(fimISO + "T12:00:00");
+  return Math.max(1, Math.round((b - a) / 86400000));
+}
+function fmt(n, casas){
+  return n.toLocaleString("pt-BR", {minimumFractionDigits: casas, maximumFractionDigits: casas});
+}
+function fmtData(iso){
+  if (!iso) return "—";
+  const [a,m,d] = iso.split("-"); return d + "/" + m + "/" + a;
+}
+function hojeISO(){
+  const h = new Date();
+  return h.getFullYear() + "-" + String(h.getMonth()+1).padStart(2,"0") + "-" + String(h.getDate()).padStart(2,"0");
+}
+function somarDias(iso, dias){
+  const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + Math.round(dias));
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+function uid(){ return (crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => { const r = Math.random()*16|0; return (c==="x"?r:(r&0x3|0x8)).toString(16); })); }
+
+/* ===== Dados: celular primeiro, Supabase quando ligado ===== */
+let ciclos = [];
+try { ciclos = JSON.parse(localStorage.getItem(CHAVE) || "[]"); } catch(e){ ciclos = []; }
+const CFG = window.LUBRITEC_CONFIG || {};
+const temSupabase = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
+const syncEl = document.getElementById("syncStatus");
+function statusSync(txt){ syncEl.textContent = txt; }
+statusSync(temSupabase ? "Banco ligado" : "Guardando\nno celular");
+
+function salvarLocal(){ localStorage.setItem(CHAVE, JSON.stringify(ciclos)); }
+async function supaFetch(caminho, opcoes){
+  const r = await fetch(CFG.supabaseUrl.replace(/\/$/,"") + "/rest/v1/" + caminho, Object.assign({
+    headers: { "apikey": CFG.supabaseAnonKey, "Authorization": "Bearer " + CFG.supabaseAnonKey, "Content-Type": "application/json", "Prefer": "return=representation" }
+  }, opcoes || {}));
+  if (!r.ok) throw new Error("Supabase " + r.status);
+  const t = await r.text(); return t ? JSON.parse(t) : null;
+}
+function paraBanco(c){
+  return { id: c.id, litros: c.litros, data_inicio: c.dataInicio, data_fim: c.dataFim || null,
+    dias: c.dias || null, toneladas_dia: c.toneladasDia || null, toneladas_total: c.toneladasTotal || null,
+    gramas_tonelada: c.gt, litros_dia: c.litrosDia, status: c.status, cor: c.cor || null,
+    atualizado_em: c.atualizadoEm };
+}
+function doBanco(r){
+  return { id: r.id, litros: Number(r.litros), dataInicio: r.data_inicio, dataFim: r.data_fim,
+    dias: r.dias, toneladasDia: r.toneladas_dia ? Number(r.toneladas_dia) : null,
+    toneladasTotal: r.toneladas_total ? Number(r.toneladas_total) : null,
+    gt: r.gramas_tonelada !== null ? Number(r.gramas_tonelada) : null,
+    litrosDia: r.litros_dia !== null ? Number(r.litros_dia) : null,
+    status: r.status, cor: r.cor, atualizadoEm: r.atualizado_em };
+}
+async function sincronizar(){
+  if (!temSupabase) return;
+  try {
+    statusSync("Sincronizando…");
+    const remotos = (await supaFetch("ciclos?select=*&order=data_inicio.asc")).map(doBanco);
+    const mapa = {};
+    remotos.forEach(c => mapa[c.id] = c);
+    ciclos.forEach(c => { if (!mapa[c.id] || new Date(c.atualizadoEm) > new Date(mapa[c.id].atualizadoEm)) mapa[c.id] = c; });
+    ciclos = Object.values(mapa).sort((a,b) => a.dataInicio < b.dataInicio ? -1 : 1);
+    salvarLocal();
+    await supaFetch("ciclos", { method: "POST", headers: { "apikey": CFG.supabaseAnonKey, "Authorization": "Bearer " + CFG.supabaseAnonKey, "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates" }, body: JSON.stringify(ciclos.map(paraBanco)) });
+    statusSync("Banco ligado\ntudo guardado");
+  } catch(e){ statusSync("Sem internet\n guardando no celular"); }
+  render();
+}
+async function apagarRemoto(id){
+  if (!temSupabase) return;
+  try { await supaFetch("ciclos?id=eq." + id, { method: "DELETE" }); } catch(e){}
+}
+function persistir(){ salvarLocal(); sincronizar(); }
+
+/* ===== Telas ===== */
+const $ = id => document.getElementById(id);
+let ultimoFechado = null, filtro = "todos", relogioTimer = null;
+
+function cicloAberto(){ return ciclos.find(c => c.status === "aberto"); }
+function mostrarCaixa(id){
+  ["abrirBox","abertoBox","fecharBox","resultadoBox"].forEach(x => $(x).classList.toggle("oculto", x !== id));
+}
+function render(){
+  const aberto = cicloAberto();
+  if (aberto && !ultimoFechado) mostrarAberto(aberto);
+  else if (!aberto && !ultimoFechado) mostrarCaixa("abrirBox");
+  renderHistorico();
+}
+function atualizarEsperado(){
+  const litros = parseFloat($("litros").value);
+  document.querySelectorAll(".chip").forEach(ch => ch.classList.toggle("ativo", parseFloat(ch.dataset.litros) === litros));
+  if (litros > 0 && $("dataInicio").value){
+    const dias = diasEsperados(litros);
+    $("esperado").textContent = fmt(litros,0) + " L tem que durar " + fmt(dias, dias % 1 ? 1 : 0) + " dias · fim previsto " + fmtData(somarDias($("dataInicio").value, dias));
+  } else $("esperado").textContent = "";
+}
+[200,400,600,800].forEach(l => {
+  const b = document.createElement("button");
+  b.className = "chip"; b.dataset.litros = l;
+  b.innerHTML = "<strong>" + l + " L</strong><span>" + diasEsperados(l) + " dias</span>";
+  b.onclick = () => { $("litros").value = l; atualizarEsperado(); };
+  $("chips").appendChild(b);
+});
+$("dataInicio").value = hojeISO();
+$("litros").addEventListener("input", atualizarEsperado);
+$("dataInicio").addEventListener("change", atualizarEsperado);
+
+$("btnAbrir").onclick = () => {
+  const litros = parseFloat($("litros").value), data = $("dataInicio").value;
+  if (!data || !(litros > 0)){ $("erroAbrir").textContent = "Coloca a data e a quantidade em litros."; return; }
+  $("erroAbrir").textContent = "";
+  ciclos.push({ id: uid(), litros, dataInicio: data, dataFim: null, dias: null, toneladasDia: null,
+    toneladasTotal: null, gt: null, litrosDia: null, status: "aberto", cor: null,
+    atualizadoEm: new Date().toISOString() });
+  ultimoFechado = null; persistir(); render();
+};
+
+function mostrarAberto(c){
+  mostrarCaixa("abertoBox");
+  const esperado = diasEsperados(c.litros);
+  $("abertoSub").textContent = fmt(c.litros,0) + " L na caixa desde " + fmtData(c.dataInicio) + " · padrão " + fmt(esperado, esperado % 1 ? 1 : 0) + " dias, fim previsto " + fmtData(somarDias(c.dataInicio, esperado)) + ".";
+  clearInterval(relogioTimer);
+  const tick = () => {
+    const inicio = new Date(c.dataInicio + "T00:00:00");
+    const agora = new Date();
+    const ms = Math.max(0, agora - inicio);
+    const diaAtual = Math.floor(ms / 86400000) + 1;
+    const s = Math.floor(ms / 1000);
+    const hh = String(Math.floor(s/3600)).padStart(2,"0"), mm = String(Math.floor(s%3600/60)).padStart(2,"0"), ss = String(s%60).padStart(2,"0");
+    $("contadorDia").textContent = "Dia " + diaAtual + " de " + fmt(esperado, esperado % 1 ? 1 : 0);
+    $("contadorRelogio").textContent = hh + ":" + mm + ":" + ss + " rodando";
+    $("barraProgresso").style.width = Math.min(100, diaAtual / esperado * 100) + "%";
+    $("contadorDetalhe").textContent = diaAtual <= esperado
+      ? "Dentro do padrão: " + fmt(c.litros,0) + " L tem que durar " + fmt(esperado, esperado % 1 ? 1 : 0) + " dias."
+      : "Passou do padrão de " + fmt(esperado, esperado % 1 ? 1 : 0) + " dias. Atenção ao consumo.";
+  };
+  tick(); relogioTimer = setInterval(tick, 1000);
+}
+$("btnCancelarCiclo").onclick = () => {
+  const c = cicloAberto(); if (!c) return;
+  if (!confirm("Cancelar este ciclo aberto?")) return;
+  ciclos = ciclos.filter(x => x.id !== c.id); apagarRemoto(c.id); persistir(); render();
+};
+
+$("btnIrFechar").onclick = () => {
+  const c = cicloAberto(); if (!c) return;
+  $("fecharSub").textContent = fmt(c.litros,0) + " L desde " + fmtData(c.dataInicio) + " · padrão " + fmt(diasEsperados(c.litros),0) + " dias.";
+  $("dataFim").value = hojeISO(); $("diasDurou").value = ""; $("toneladasDia").value = "";
+  $("erroFechar").textContent = ""; atualizarPrevia(); mostrarCaixa("fecharBox");
+};
+$("btnVoltarAberto").onclick = () => render();
+function diasInformados(){
+  const c = cicloAberto(); if (!c) return 1;
+  const dias = parseInt($("diasDurou").value, 10);
+  if (dias > 0) return dias;
+  if ($("dataFim").value) return diasDoCiclo(c.dataInicio, $("dataFim").value);
+  return 1;
+}
+function atualizarPrevia(){
+  const c = cicloAberto(); if (!c) return;
+  const dias = diasInformados(), ton = parseFloat($("toneladasDia").value) || 0;
+  const r = calcular(c.litros, dias, ton);
+  $("previa").textContent = fmt(c.litros,0) + " L em " + r.dias + (r.dias === 1 ? " dia" : " dias") + " = " + fmt(r.litrosDia,1) + " L/dia" +
+    (r.gt !== null ? " · " + fmt(r.gt,2) + " g/t" : " · coloca as toneladas para sair o g/t");
+}
+["dataFim","diasDurou","toneladasDia"].forEach(id => $(id).addEventListener("input", atualizarPrevia));
+
+$("btnConfirmarFechar").onclick = () => {
+  const c = cicloAberto(); if (!c) return;
+  const ton = parseFloat($("toneladasDia").value) || 0;
+  const dias = diasInformados();
+  const r = calcular(c.litros, dias, ton);
+  c.dataFim = $("dataFim").value || somarDias(c.dataInicio, dias);
+  c.dias = r.dias; c.toneladasDia = ton || null; c.toneladasTotal = r.toneladasTotal;
+  c.gt = r.gt; c.litrosDia = r.litrosDia; c.cor = r.cor; c.status = "fechado";
+  c.atualizadoEm = new Date().toISOString();
+  ultimoFechado = c; persistir(); mostrarResultado(c);
+};
+
+function seloHTML(cor){
+  const txt = cor === "verde" ? "Verde · certo" : cor === "amarelo" ? "Amarelo · atenção" : "Vermelho · crítico";
+  return '<span class="selo ' + cor + '">' + txt + "</span>";
+}
+function mostrarResultado(c){
+  const r = calcular(c.litros, c.dias, c.toneladasDia || 0);
+  $("resultadoSub").innerHTML = fmt(c.litros,0) + " L em " + r.dias + (r.dias === 1 ? " dia" : " dias") + " · " +
+    fmtData(c.dataInicio) + " até " + fmtData(c.dataFim) + " &nbsp;" + seloHTML(r.cor);
+  const corDia = r.litrosDia > PADRAO_L_DIA * 1.25 ? "vermelho-txt" : r.litrosDia > PADRAO_L_DIA ? "amarelo-txt" : "verde-txt";
+  let gtHTML;
+  if (r.gt !== null){
+    const corGt = r.gt > META_MAX * 1.25 ? "vermelho-txt" : r.gt > META_MAX ? "amarelo-txt" : "verde-txt";
+    gtHTML = '<div class="gt"><div class="titulo">Gramas por tonelada de cana</div>' +
+      '<div class="numero ' + corGt + '">' + fmt(r.gt,2) + ' <small>g/t</small></div>' +
+      '<div class="meta">Meta de 4 a 5 g/t · ' + fmt(r.kg,0) + ' kg de óleo · ' + fmt(r.toneladasTotal,0) + ' t de cana no ciclo</div></div>';
+  } else {
+    gtHTML = '<div class="gt"><div class="titulo">Gramas por tonelada de cana</div>' +
+      '<div class="meta" style="margin-top:10px">Sem as toneladas não sai o g/t. Dá para colocar depois no histórico.</div></div>';
+  }
+  $("resultadoCorpo").innerHTML =
+    '<div class="card">' +
+    '<div class="linha-resultado"><div class="rotulo">Gastou por dia<small>padrão 40 L/dia</small></div><div class="valor ' + corDia + '">' + fmt(r.litrosDia,1) + ' <small>L/dia</small></div></div>' +
+    '<div class="linha-resultado"><div class="rotulo">Gastou por hora</div><div class="valor">' + fmt(r.litrosHora,2) + ' <small>L/hora</small></div></div>' +
+    '<div class="linha-resultado"><div class="rotulo">Gastou por segundo</div><div class="valor">' + fmt(r.mlSegundo,2) + ' <small>mL/seg</small></div></div>' +
+    "</div>" + gtHTML +
+    '<p class="aviso">Conta: ' + fmt(c.litros,0) + " L ÷ " + r.dias + (r.dias === 1 ? " dia" : " dias") + " = " + fmt(r.litrosDia,1) + " L/dia. Guardado no histórico.</p>";
+  mostrarCaixa("resultadoBox"); renderHistorico();
+}
+$("btnProximo").onclick = () => {
+  const fim = ultimoFechado ? ultimoFechado.dataFim : hojeISO();
+  ultimoFechado = null;
+  $("dataInicio").value = fim; $("litros").value = ""; atualizarEsperado();
+  mostrarCaixa("abrirBox");
+};
+
+/* ===== Histórico ===== */
+document.querySelectorAll(".filtro").forEach(b => b.onclick = () => {
+  filtro = b.dataset.filtro;
+  document.querySelectorAll(".filtro").forEach(x => x.classList.toggle("ativo", x === b));
+  renderHistorico();
+});
+function renderHistorico(){
+  const fechados = ciclos.filter(c => c.status === "fechado" && (filtro === "todos" || c.cor === filtro))
+    .sort((a,b) => a.dataInicio < b.dataInicio ? 1 : -1);
+  const lista = $("listaHistorico");
+  if (!fechados.length){ lista.innerHTML = '<div class="vazio">Nenhum ciclo fechado ainda.<br>Fecha o primeiro ciclo e ele aparece aqui.</div>'; return; }
+  lista.innerHTML = "";
+  fechados.forEach(c => {
+    const r = calcular(c.litros, c.dias, c.toneladasDia || 0);
+    const div = document.createElement("div");
+    div.className = "hist-item";
+    div.innerHTML = '<div class="ponto ' + r.cor + '"></div><div class="meio"><strong>' + fmt(c.litros,0) + " L em " + r.dias + (r.dias === 1 ? " dia" : " dias") + "</strong><span>" +
+      fmtData(c.dataInicio) + " até " + fmtData(c.dataFim) + " · " + fmt(r.litrosDia,1) + " L/dia</span></div>" +
+      '<div class="dir"><strong>' + (r.gt !== null ? fmt(r.gt,2) + " g/t" : "— g/t") + "</strong><span>" +
+      (r.cor === "verde" ? "certo" : r.cor === "amarelo" ? "atenção" : "crítico") + "</span></div>";
+    div.onclick = () => { ultimoFechado = c; mostrarResultado(c); trocarView("ciclo"); };
+    lista.appendChild(div);
+  });
+}
+function trocarView(v){
+  $("viewCiclo").classList.toggle("oculto", v !== "ciclo");
+  $("viewHistorico").classList.toggle("oculto", v !== "historico");
+  $("navCiclo").classList.toggle("ativo", v === "ciclo");
+  $("navHistorico").classList.toggle("ativo", v === "historico");
+  window.scrollTo(0,0);
+}
+$("navCiclo").onclick = () => trocarView("ciclo");
+$("navHistorico").onclick = () => { renderHistorico(); trocarView("historico"); };
+
+/* ===== PDF para a gerência (gerado no aparelho, sem biblioteca) ===== */
+function baixarPDF(){
+  const fechados = ciclos.filter(c => c.status === "fechado").sort((a,b) => a.dataInicio < b.dataInicio ? -1 : 1);
+  if (!fechados.length){ alert("Fecha um ciclo primeiro, aí o PDF sai com os resultados."); return; }
+  const limpa = s => s.replace(/[áàâã]/g,"a").replace(/[éê]/g,"e").replace(/[í]/g,"i").replace(/[óôõ]/g,"o").replace(/[ú]/g,"u").replace(/[ç]/g,"c").replace(/[ÁÀÂÃ]/g,"A").replace(/[ÉÊ]/g,"E").replace(/[Í]/g,"I").replace(/[ÓÔÕ]/g,"O").replace(/[Ú]/g,"U").replace(/[Ç]/g,"C").replace(/·/g,"-").replace(/÷/g,"/");
+  const linhas = [];
+  linhas.push({ t: "LUBRITEC", tam: 22, bold: true });
+  linhas.push({ t: "Consumo de oleo de moenda - resultados dos ciclos", tam: 12 });
+  linhas.push({ t: "Gerado em " + fmtData(hojeISO()) + "  |  Padrao: 200 L = 5 dias (40 L/dia)  |  Meta: 4 a 5 g/t", tam: 10 });
+  linhas.push({ t: "", tam: 10 });
+  let totLitros = 0, totDias = 0, totTon = 0, totKg = 0;
+  fechados.forEach(c => {
+    const r = calcular(c.litros, c.dias, c.toneladasDia || 0);
+    totLitros += c.litros; totDias += r.dias; totKg += r.kg; if (r.toneladasTotal) totTon += r.toneladasTotal;
+    const cor = r.cor === "verde" ? "VERDE - certo" : r.cor === "amarelo" ? "AMARELO - atencao" : "VERMELHO - ponto critico";
+    linhas.push({ t: fmtData(c.dataInicio) + " ate " + fmtData(c.dataFim) + "  |  " + fmt(c.litros,0) + " L em " + r.dias + (r.dias === 1 ? " dia" : " dias") + "  |  " + cor, tam: 12, bold: true });
+    linhas.push({ t: "   Gastou " + fmt(r.litrosDia,1) + " L/dia  |  " + fmt(r.litrosHora,2) + " L/hora  |  " + fmt(r.mlSegundo,2) + " mL/segundo  |  " + fmt(r.kg,0) + " kg", tam: 11 });
+    linhas.push({ t: r.gt !== null
+      ? "   " + fmt(r.gt,2) + " g/t de cana  |  " + fmt(r.toneladasTotal,0) + " t de cana no ciclo (" + fmt(c.toneladasDia,0) + " t/dia)"
+      : "   Gramas por tonelada: sem toneladas lancadas neste ciclo", tam: 11 });
+    linhas.push({ t: "", tam: 8 });
+  });
+  linhas.push({ t: "RESUMO DO PERIODO", tam: 13, bold: true });
+  linhas.push({ t: fechados.length + " ciclos  |  " + fmt(totLitros,0) + " L em " + totDias + " dias  |  media " + fmt(totLitros/totDias,1) + " L/dia", tam: 11 });
+  if (totTon > 0) linhas.push({ t: fmt(totTon,0) + " t de cana  |  media " + fmt(totKg*1000/totTon,2) + " g/t", tam: 11 });
+
+  // PDF simples, uma ou mais páginas A4
+  const paginas = [[]]; let y = 800;
+  linhas.forEach(l => {
+    const altura = l.tam + 7;
+    if (y - altura < 50){ paginas.push([]); y = 800; }
+    y -= altura;
+    paginas[paginas.length-1].push("BT /" + (l.bold ? "F2" : "F1") + " " + l.tam + " Tf 48 " + y + " Td (" + limpa(l.t).replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)") + ") Tj ET");
+  });
+  const objetos = [];
+  const add = s => { objetos.push(s); return objetos.length; };
+  const idCatalogo = 1, idPaginas = 2, idFonte = 3, idFonteBold = 4;
+  objetos[idCatalogo-1] = "<< /Type /Catalog /Pages " + idPaginas + " 0 R >>";
+  objetos[idFonte-1] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+  objetos[idFonteBold-1] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+  const idsPagina = [];
+  paginas.forEach(conteudo => {
+    const stream = conteudo.join("\n");
+    const idConteudo = objetos.length + 1;
+    objetos[idConteudo-1] = "<< /Length " + stream.length + " >>\nstream\n" + stream + "\nendstream";
+    const idPagina = objetos.length + 1;
+    objetos[idPagina-1] = "<< /Type /Page /Parent " + idPaginas + " 0 R /MediaBox [0 0 595 842] /Contents " + idConteudo + " 0 R /Resources << /Font << /F1 " + idFonte + " 0 R /F2 " + idFonteBold + " 0 R >> >> >>";
+    idsPagina.push(idPagina);
+  });
+  objetos[idPaginas-1] = "<< /Type /Pages /Kids [" + idsPagina.map(i => i + " 0 R").join(" ") + "] /Count " + idsPagina.length + " >>";
+  let pdf = "%PDF-1.4\n"; const offsets = [];
+  objetos.forEach((o, i) => { offsets[i] = pdf.length; pdf += (i+1) + " 0 obj\n" + o + "\nendobj\n"; });
+  const xref = pdf.length;
+  pdf += "xref\n0 " + (objetos.length+1) + "\n0000000000 65535 f \n";
+  offsets.forEach(off => pdf += String(off).padStart(10,"0") + " 00000 n \n");
+  pdf += "trailer\n<< /Size " + (objetos.length+1) + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF";
+  const blob = new Blob([pdf], { type: "application/pdf" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "lubritec-resultados-" + hojeISO() + ".pdf";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+$("btnPdfHistorico").onclick = baixarPDF;
+$("btnPdfResultado").onclick = baixarPDF;
+
+/* ===== PWA offline ===== */
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+render();
+sincronizar();
+</script>
+</body>
+</html>
