@@ -110,6 +110,10 @@
   .chip-peca{background:#0f0f12;border:1px solid #2c2c33;color:#b7b1a6;border-radius:99px;padding:9px 13px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
   .chip-peca:active{border-color:#ff8a00;color:#ffb35c}
   .secao-titulo{font-size:20px;font-weight:900;margin:24px 0 4px}
+  .btn-materiais{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#16161a;border:1px solid #26262c;border-radius:16px;color:#f5f2ec;font-family:inherit;font-size:20px;font-weight:900;padding:18px;margin-top:16px;cursor:pointer}
+  .btn-materiais .seta{color:#ffb300;font-size:16px;transition:transform .2s}
+  .btn-materiais.aberto .seta{transform:rotate(180deg)}
+  #listaPecas{margin-top:14px}
   .btn-adicionar{margin-top:18px;padding:20px;font-size:18px;box-shadow:0 8px 28px rgba(255,138,0,.25)}
   .ajuste-discreto{margin-top:14px;color:#9a958c;font-size:13px}
   .ajuste-discreto summary{cursor:pointer;text-align:center;font-weight:700;padding:6px}
@@ -219,17 +223,14 @@
   <!-- ESTOQUE -->
   <section id="viewEstoque" class="oculto">
     <h1>Estoque</h1>
-    <p class="sub">O que você ainda tem guardado, num lugar só.</p>
 
     <div class="card">
       <div class="estoque-total">
         <div class="rotulo">Óleo em estoque</div>
         <div class="numero" id="oleoLitros">0 <small>L</small></div>
         <div class="tambores" id="oleoTambores"></div>
-        <div class="detalhe" id="oleoDetalhe"></div>
       </div>
       <button class="btn btn-laranja btn-adicionar" id="btnAdicionarMaterial">＋ ADICIONAR MATERIAL</button>
-      <p class="aviso">A saída do óleo é automática: os litros que você colocar ao abrir o ciclo já saem daqui.</p>
       <details class="ajuste-discreto">
         <summary>Corrigir a conta do óleo</summary>
         <div class="ajuste">
@@ -244,12 +245,12 @@
         </div>
         <div class="erro" id="erroOleo"></div>
         <button class="btn btn-cinza" id="btnAjustarOleo">Salvar correção</button>
+        <button class="btn-excluir" id="btnZerarOleo">Zerar contagem de óleo</button>
       </details>
     </div>
 
-    <div class="secao-titulo">Materiais</div>
-    <p class="sub" style="margin-bottom:14px">Mangueiras e peças reserva. Tirou ou chegou, mexe no + e no −.</p>
-    <div id="listaPecas"></div>
+    <button class="btn-materiais" id="btnMateriais" aria-expanded="false">Materiais <span class="seta">▾</span></button>
+    <div id="listaPecas" class="oculto"></div>
   </section>
 </div>
 
@@ -700,8 +701,6 @@ function renderEstoque(){
   const tambores = tamboresDoOleo(o);
   $("oleoLitros").innerHTML = fmt(o.quantidade, Number.isInteger(o.quantidade) ? 0 : 1) + " <small>L</small>";
   $("oleoTambores").textContent = "= " + fmtTambores(tambores) + (Math.abs(tambores - 1) < 0.001 ? " tambor" : " tambores");
-  $("oleoDetalhe").textContent = "Tambor de " + fmt(o.litrosPorTambor,0) + " L · a 40 L/dia, dá para uns " +
-    fmt(o.quantidade / PADRAO_L_DIA, o.quantidade / PADRAO_L_DIA % 1 ? 1 : 0) + " dias de moenda.";
   if (document.activeElement !== $("ajusteTambores")) $("ajusteTambores").value = Math.round(tambores * 100) / 100;
   if (document.activeElement !== $("litrosPorTambor")) $("litrosPorTambor").value = o.litrosPorTambor;
   renderPecas();
@@ -728,6 +727,23 @@ $("btnAjustarOleo").onclick = () => {
   persistirEstoque(); renderEstoque();
 };
 
+$("btnZerarOleo").onclick = () => {
+  const o = itemOleo();
+  if (!confirm("Zerar a contagem de óleo?\nAgora tem " + fmt(o.quantidade,0) + " L (" + fmtTambores(tamboresDoOleo(o)) + " tambores).\nVai para 0 L no estoque e no banco. Depois é só adicionar os tambores de novo na recontagem.")) return;
+  $("erroOleo").textContent = "";
+  o.quantidade = 0;
+  o.atualizadoEm = new Date().toISOString();
+  persistirEstoque(); renderEstoque();
+};
+$("btnMateriais").onclick = () => {
+  const lista = $("listaPecas");
+  const abrir = lista.classList.contains("oculto");
+  lista.classList.toggle("oculto", !abrir);
+  $("btnMateriais").classList.toggle("aberto", abrir);
+  $("btnMateriais").setAttribute("aria-expanded", abrir ? "true" : "false");
+  if (abrir) renderPecas();
+};
+
 const PECAS_SUGERIDAS = ["Mangueira reserva", "Mangueira do distribuidor", "Mangueira da linha do distribuidor", "Mangueira de mancal da moenda"];
 PECAS_SUGERIDAS.forEach(nome => {
   const b = document.createElement("button");
@@ -740,7 +756,7 @@ function renderPecas(){
   const lista = pecas().sort((a,b) => a.nome.localeCompare(b.nome, "pt-BR"));
   const box = $("listaPecas");
   if (!lista.length){
-    box.innerHTML = '<div class="vazio">Nenhum material cadastrado ainda.<br>Toca em ADICIONAR MATERIAL aqui em cima.</div>';
+    box.innerHTML = '<div class="vazio">Nenhum material ainda.</div>';
     return;
   }
   box.innerHTML = "";
