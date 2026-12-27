@@ -85,6 +85,31 @@
   .erro{color:#ff6b6b;font-weight:700;font-size:14px;margin-top:12px;min-height:18px}
   .btn-excluir{display:block;width:100%;background:none;border:0;color:#ff6b6b;font-family:inherit;font-size:14px;font-weight:800;padding:14px;cursor:pointer;text-align:center}
   .hist-excluir{flex:none;background:#2a1214;border:1px solid #5c2226;color:#ff6b6b;border-radius:12px;width:42px;height:42px;font-size:17px;cursor:pointer;font-family:inherit}
+  .estoque-total{text-align:center;padding:6px 0 2px}
+  .estoque-total .rotulo{font-size:13px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#9a958c}
+  .estoque-total .numero{font-size:54px;font-weight:900;line-height:1.1;color:#ffb35c;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .estoque-total .numero small{font-size:20px;color:#b7b1a6;font-weight:800}
+  .estoque-total .tambores{font-size:20px;font-weight:900;margin-top:2px}
+  .estoque-total .detalhe{color:#b7b1a6;font-size:14px;margin-top:6px;line-height:1.5}
+  .btns-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .btns-2 .btn{padding:15px 6px;font-size:15px}
+  .btn-verde{background:#0e2a1a;color:#3ddc84;border:1px solid #1d5c38}
+  .ajuste{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ajuste label{margin-top:14px}
+  .peca{display:flex;align-items:center;gap:10px;background:#16161a;border:1px solid #26262c;border-radius:16px;padding:14px;margin-bottom:10px}
+  .peca .meio{flex:1;min-width:0}
+  .peca .meio strong{font-size:16px;overflow-wrap:anywhere}
+  .peca .meio>span{display:block;color:#9a958c;font-size:13px;margin-top:2px;line-height:1.45;overflow-wrap:anywhere}
+  .peca .qtd{text-align:center;flex:none;min-width:52px}
+  .peca .qtd strong{display:block;font-size:26px;font-weight:900;color:#ffb35c;font-variant-numeric:tabular-nums}
+  .peca .qtd span{font-size:11px;color:#9a958c;text-transform:uppercase;letter-spacing:.6px}
+  .peca .mais-menos{display:flex;flex-direction:column;gap:6px;flex:none}
+  .peca .mais-menos button{width:42px;height:38px;border-radius:11px;border:1px solid #2c2c33;background:#222228;color:#f5f2ec;font-size:20px;font-weight:900;cursor:pointer;font-family:inherit}
+  .peca .mais-menos button:active{background:#ffb300;color:#161006}
+  .chips-pecas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+  .chip-peca{background:#0f0f12;border:1px solid #2c2c33;color:#b7b1a6;border-radius:99px;padding:9px 13px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+  .chip-peca:active{border-color:#ff8a00;color:#ffb35c}
+  .secao-titulo{font-size:20px;font-weight:900;margin:24px 0 4px}
 </style>
 </head>
 <body>
@@ -99,7 +124,7 @@
   <section id="viewCiclo">
     <div id="abrirBox">
       <h1>Abrir ciclo</h1>
-      <p class="sub">Colocou óleo na caixa? Lança aqui. Padrão: cada 200 L tem que durar 5 dias.</p>
+      <p class="sub">Colocou óleo na caixa? Lança aqui, que já sai do estoque automaticamente. Padrão: cada 200 L tem que durar 5 dias.</p>
       <div class="card">
         <label for="dataInicio">Data que colocou</label>
         <input type="date" id="dataInicio">
@@ -167,10 +192,69 @@
     <button class="btn btn-laranja" id="btnPdfHistorico">Baixar PDF dos resultados</button>
     <p class="aviso">O PDF sai com todos os ciclos fechados, para mandar para a gerência.</p>
   </section>
+
+  <!-- ESTOQUE -->
+  <section id="viewEstoque" class="oculto">
+    <h1>Estoque</h1>
+    <p class="sub">Óleo que você ainda tem e peças da lubrificação, tudo guardado.</p>
+
+    <div class="card">
+      <div class="estoque-total">
+        <div class="rotulo">Óleo em estoque</div>
+        <div class="numero" id="oleoLitros">0 <small>L</small></div>
+        <div class="tambores" id="oleoTambores"></div>
+        <div class="detalhe" id="oleoDetalhe"></div>
+      </div>
+      <button class="btn btn-verde" id="btnChegouTambor" style="margin-top:14px">Chegou +1 tambor</button>
+      <label for="movLitros">Chegou óleo: entrada em litros</label>
+      <input type="number" id="movLitros" inputmode="decimal" min="0" placeholder="Ex.: 200">
+      <button class="btn btn-verde" id="btnEntradaLitros" style="margin-top:10px">Entrada em litros</button>
+      <p class="aviso">A saída é automática: os litros que você colocar ao abrir o ciclo já saem do estoque. Ajuste aqui embaixo é só para corrigir a conta.</p>
+      <div class="ajuste">
+        <div>
+          <label for="ajusteTambores">Ajustar: tambores</label>
+          <input type="number" id="ajusteTambores" inputmode="decimal" min="0" placeholder="Ex.: 15">
+        </div>
+        <div>
+          <label for="litrosPorTambor">Litros por tambor</label>
+          <input type="number" id="litrosPorTambor" inputmode="decimal" min="1" placeholder="200">
+        </div>
+      </div>
+      <div class="erro" id="erroOleo"></div>
+      <button class="btn btn-cinza" id="btnAjustarOleo">Salvar ajuste do óleo</button>
+    </div>
+
+    <div class="secao-titulo">Peças da lubrificação</div>
+    <p class="sub" style="margin-bottom:14px">Mangueiras e peças reserva, com medida e quantidade.</p>
+    <input type="search" id="buscaPeca" placeholder="Procurar peça…" style="margin-bottom:14px">
+    <div id="listaPecas"></div>
+
+    <div class="card">
+      <label>Adicionar peça</label>
+      <div class="chips-pecas" id="chipsPecas"></div>
+      <label for="pecaNome">Nome da peça</label>
+      <input type="text" id="pecaNome" placeholder="Ex.: Mangueira do distribuidor">
+      <div class="ajuste">
+        <div>
+          <label for="pecaMedida">Medida / tamanho</label>
+          <input type="text" id="pecaMedida" placeholder="Ex.: 1/2 · 2 m">
+        </div>
+        <div>
+          <label for="pecaQtd">Quantidade</label>
+          <input type="number" id="pecaQtd" inputmode="numeric" min="0" placeholder="Ex.: 3">
+        </div>
+      </div>
+      <label for="pecaObs">Observação</label>
+      <input type="text" id="pecaObs" placeholder="Ex.: fica na prateleira de cima">
+      <div class="erro" id="erroPeca"></div>
+      <button class="btn btn-laranja" id="btnAdicionarPeca">ADICIONAR PEÇA</button>
+    </div>
+  </section>
 </div>
 
 <nav>
   <button id="navCiclo" class="ativo">Ciclo</button>
+  <button id="navEstoque">Estoque</button>
   <button id="navHistorico">Histórico</button>
 </nav>
 
@@ -221,6 +305,7 @@ function somarDias(iso, dias){
   const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + Math.round(dias));
   return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
 }
+function esc(t){ return String(t == null ? "" : t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function uid(){ return (crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => { const r = Math.random()*16|0; return (c==="x"?r:(r&0x3|0x8)).toString(16); })); }
 
 /* ===== Dados: celular primeiro, Supabase quando ligado ===== */
@@ -269,15 +354,26 @@ async function sincronizar(){
     ciclos = Object.values(mapa).sort((a,b) => a.dataInicio < b.dataInicio ? -1 : 1);
     salvarLocal();
     await supaFetch("ciclos", { method: "POST", headers: { "apikey": CFG.supabaseAnonKey, "Authorization": "Bearer " + CFG.supabaseAnonKey, "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates" }, body: JSON.stringify(ciclos.map(paraBanco)) });
-    statusSync("Banco ligado\ntudo guardado");
-  } catch(e){ statusSync("Sem internet\n guardando no celular"); }
+    const estoqueOk = await sincronizarEstoque();
+    statusSync(estoqueOk ? "Banco ligado\ntudo guardado" : "Banco ligado\nestoque no celular");
+  } catch(e){
+    const estoqueOk = await sincronizarEstoque();
+    statusSync(estoqueOk ? "Banco ligado\ntudo guardado" : "Sem internet\n guardando no celular");
+  }
   render();
 }
 async function excluirCiclo(c){
   const detalhe = fmt(c.litros,0) + " L desde " + fmtData(c.dataInicio) + (c.status === "fechado" ? " até " + fmtData(c.dataFim) : " (ainda rodando)");
-  if (!confirm("Excluir este ciclo?\n" + detalhe + "\nEle sai do histórico e do banco, sem volta.")) return;
+  const devolve = c.estoqueBaixado ? "\nOs " + fmt(c.litros,0) + " L voltam automaticamente para o estoque." : "";
+  if (!confirm("Excluir este ciclo?\n" + detalhe + "\nEle sai do histórico e do banco, sem volta." + devolve)) return;
   if (!excluidos.includes(c.id)) excluidos.push(c.id);
   ciclos = ciclos.filter(x => x.id !== c.id);
+  if (c.estoqueBaixado){
+    const o = itemOleo();
+    o.quantidade = Math.round((o.quantidade + c.litros) * 100) / 100;
+    o.atualizadoEm = new Date().toISOString();
+    salvarEstoqueLocal();
+  }
   if (ultimoFechado && ultimoFechado.id === c.id) ultimoFechado = null;
   salvarLocal(); render();
   if (temSupabase){
@@ -286,6 +382,66 @@ async function excluirCiclo(c){
   }
 }
 function persistir(){ salvarLocal(); sincronizar(); }
+
+/* ===== Estoque: óleo (litros/tambores) + peças =====
+   Uma tabela só, estoque_itens. O óleo é um item fixo (id fixo, nunca exclui):
+   quantidade = litros em estoque; tambores = litros / litrosPorTambor.
+   Peças: quantidade = unidades, com medida e observação. */
+const CHAVE_ESTOQUE = "lubritec-estoque-v1";
+const ID_OLEO = "00000000-0000-4000-8000-000000000001";
+let estoque = [];
+let estoqueExcluidos = [];
+try { estoqueExcluidos = JSON.parse(localStorage.getItem(CHAVE_ESTOQUE + "-excluidos") || "[]"); } catch(e){ estoqueExcluidos = []; }
+try { estoque = JSON.parse(localStorage.getItem(CHAVE_ESTOQUE) || "[]"); } catch(e){ estoque = []; }
+function itemOleo(){
+  let o = estoque.find(i => i.id === ID_OLEO);
+  if (!o){
+    o = { id: ID_OLEO, tipo: "oleo", nome: "Óleo de moenda", medida: "", quantidade: 0,
+      litrosPorTambor: 200, observacao: "", atualizadoEm: "1970-01-01T00:00:00.000Z" };
+    estoque.push(o);
+  }
+  if (!(o.litrosPorTambor > 0)) o.litrosPorTambor = 200;
+  if (!(o.quantidade >= 0)) o.quantidade = 0;
+  return o;
+}
+itemOleo();
+function salvarEstoqueLocal(){
+  localStorage.setItem(CHAVE_ESTOQUE, JSON.stringify(estoque));
+  localStorage.setItem(CHAVE_ESTOQUE + "-excluidos", JSON.stringify(estoqueExcluidos));
+}
+function estoqueParaBanco(i){
+  return { id: i.id, tipo: i.tipo, nome: i.nome, medida: i.medida || null,
+    quantidade: i.quantidade, litros_por_tambor: i.litrosPorTambor || null,
+    observacao: i.observacao || null, atualizado_em: i.atualizadoEm };
+}
+function estoqueDoBanco(r){
+  return { id: r.id, tipo: r.tipo, nome: r.nome, medida: r.medida || "",
+    quantidade: Number(r.quantidade) || 0,
+    litrosPorTambor: r.litros_por_tambor ? Number(r.litros_por_tambor) : null,
+    observacao: r.observacao || "", atualizadoEm: r.atualizado_em };
+}
+async function sincronizarEstoque(){
+  if (!temSupabase) return true;
+  try {
+    for (const id of estoqueExcluidos.slice()){
+      try { await supaFetch("estoque_itens?id=eq." + id, { method: "DELETE" }); estoqueExcluidos = estoqueExcluidos.filter(x => x !== id); } catch(e){}
+    }
+    salvarEstoqueLocal();
+    const remotos = (await supaFetch("estoque_itens?select=*")).map(estoqueDoBanco)
+      .filter(i => !estoqueExcluidos.includes(i.id));
+    const mapa = {};
+    remotos.forEach(i => mapa[i.id] = i);
+    estoque.forEach(i => { if (!mapa[i.id] || new Date(i.atualizadoEm) > new Date(mapa[i.id].atualizadoEm)) mapa[i.id] = i; });
+    estoque = Object.values(mapa);
+    itemOleo();
+    salvarEstoqueLocal();
+    await supaFetch("estoque_itens", { method: "POST",
+      headers: { "apikey": CFG.supabaseAnonKey, "Authorization": "Bearer " + CFG.supabaseAnonKey, "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates" },
+      body: JSON.stringify(estoque.map(estoqueParaBanco)) });
+    return true;
+  } catch(e){ return false; }
+}
+function persistirEstoque(){ salvarEstoqueLocal(); sincronizar(); }
 
 /* ===== Telas ===== */
 const $ = id => document.getElementById(id);
@@ -300,6 +456,7 @@ function render(){
   if (aberto && !ultimoFechado) mostrarAberto(aberto);
   else if (!aberto && !ultimoFechado) mostrarCaixa("abrirBox");
   renderHistorico();
+  renderEstoque();
 }
 function atualizarEsperado(){
   const litros = parseFloat($("litros").value);
@@ -323,9 +480,19 @@ $("dataInicio").addEventListener("change", atualizarEsperado);
 $("btnAbrir").onclick = () => {
   const litros = parseFloat($("litros").value), data = $("dataInicio").value;
   if (!data || !(litros > 0)){ $("erroAbrir").textContent = "Coloca a data e a quantidade em litros."; return; }
+  const o = itemOleo();
+  if (o.quantidade < litros){
+    $("erroAbrir").textContent = "Estoque tem só " + fmt(o.quantidade,0) + " L. Lança a entrada do óleo na aba Estoque antes de abrir o ciclo de " + fmt(litros,0) + " L.";
+    return;
+  }
   $("erroAbrir").textContent = "";
+  /* Saída automática: o que foi para a caixa sai do estoque na hora. */
+  o.quantidade = Math.round((o.quantidade - litros) * 100) / 100;
+  o.atualizadoEm = new Date().toISOString();
+  salvarEstoqueLocal();
   ciclos.push({ id: uid(), litros, dataInicio: data, dataFim: null, dias: null, toneladasDia: null,
     toneladasTotal: null, gt: null, litrosDia: null, status: "aberto", cor: null,
+    estoqueBaixado: true,
     atualizadoEm: new Date().toISOString() });
   ultimoFechado = null; persistir(); render();
 };
@@ -454,13 +621,125 @@ function renderHistorico(){
 }
 function trocarView(v){
   $("viewCiclo").classList.toggle("oculto", v !== "ciclo");
+  $("viewEstoque").classList.toggle("oculto", v !== "estoque");
   $("viewHistorico").classList.toggle("oculto", v !== "historico");
   $("navCiclo").classList.toggle("ativo", v === "ciclo");
+  $("navEstoque").classList.toggle("ativo", v === "estoque");
   $("navHistorico").classList.toggle("ativo", v === "historico");
   window.scrollTo(0,0);
 }
 $("navCiclo").onclick = () => trocarView("ciclo");
+$("navEstoque").onclick = () => { renderEstoque(); trocarView("estoque"); };
 $("navHistorico").onclick = () => { renderHistorico(); trocarView("historico"); };
+
+/* ===== Tela do estoque ===== */
+function tamboresDoOleo(o){ return o.quantidade / o.litrosPorTambor; }
+function fmtTambores(n){ return fmt(n, Number.isInteger(Math.round(n * 100) / 100) ? 0 : 1); }
+function renderEstoque(){
+  const o = itemOleo();
+  const tambores = tamboresDoOleo(o);
+  $("oleoLitros").innerHTML = fmt(o.quantidade, Number.isInteger(o.quantidade) ? 0 : 1) + " <small>L</small>";
+  $("oleoTambores").textContent = "= " + fmtTambores(tambores) + (Math.abs(tambores - 1) < 0.001 ? " tambor" : " tambores");
+  $("oleoDetalhe").textContent = "Tambor de " + fmt(o.litrosPorTambor,0) + " L · a 40 L/dia, dá para uns " +
+    fmt(o.quantidade / PADRAO_L_DIA, o.quantidade / PADRAO_L_DIA % 1 ? 1 : 0) + " dias de moenda.";
+  if (document.activeElement !== $("ajusteTambores")) $("ajusteTambores").value = Math.round(tambores * 100) / 100;
+  if (document.activeElement !== $("litrosPorTambor")) $("litrosPorTambor").value = o.litrosPorTambor;
+  renderPecas();
+}
+function mexerOleo(deltaLitros){
+  const o = itemOleo();
+  const novo = Math.round((o.quantidade + deltaLitros) * 100) / 100;
+  if (novo < 0){ $("erroOleo").textContent = "Não dá para tirar mais do que tem: são " + fmt(o.quantidade,0) + " L em estoque."; return; }
+  $("erroOleo").textContent = "";
+  o.quantidade = novo;
+  o.atualizadoEm = new Date().toISOString();
+  persistirEstoque(); renderEstoque();
+}
+$("btnChegouTambor").onclick = () => mexerOleo(itemOleo().litrosPorTambor);
+$("btnEntradaLitros").onclick = () => {
+  const v = parseFloat($("movLitros").value);
+  if (!(v > 0)){ $("erroOleo").textContent = "Coloca quantos litros de óleo chegaram."; return; }
+  mexerOleo(v); $("movLitros").value = "";
+};
+$("btnAjustarOleo").onclick = () => {
+  const o = itemOleo();
+  const porTambor = parseFloat($("litrosPorTambor").value);
+  const tambores = parseFloat($("ajusteTambores").value);
+  if (!(porTambor > 0)){ $("erroOleo").textContent = "Litros por tambor tem que ser maior que zero. O padrão é 200."; return; }
+  if (!(tambores >= 0)){ $("erroOleo").textContent = "Coloca quantos tambores você tem. Ex.: 15."; return; }
+  $("erroOleo").textContent = "";
+  o.litrosPorTambor = porTambor;
+  o.quantidade = Math.round(tambores * porTambor * 100) / 100;
+  o.atualizadoEm = new Date().toISOString();
+  persistirEstoque(); renderEstoque();
+};
+
+const PECAS_SUGERIDAS = ["Mangueira reserva", "Mangueira do distribuidor", "Mangueira da linha do distribuidor", "Mangueira de mancal da moenda"];
+PECAS_SUGERIDAS.forEach(nome => {
+  const b = document.createElement("button");
+  b.className = "chip-peca"; b.textContent = nome;
+  b.onclick = () => { $("pecaNome").value = nome; $("pecaMedida").focus(); };
+  $("chipsPecas").appendChild(b);
+});
+function pecas(){ return estoque.filter(i => i.tipo === "peca"); }
+function renderPecas(){
+  const busca = ($("buscaPeca").value || "").trim().toLowerCase();
+  const lista = pecas()
+    .filter(i => !busca || (i.nome + " " + i.medida + " " + i.observacao).toLowerCase().includes(busca))
+    .sort((a,b) => a.nome.localeCompare(b.nome, "pt-BR"));
+  const box = $("listaPecas");
+  if (!lista.length){
+    box.innerHTML = '<div class="vazio">' + (busca ? "Nenhuma peça com esse nome." : "Nenhuma peça cadastrada ainda.<br>Adiciona a primeira aqui embaixo.") + "</div>";
+    return;
+  }
+  box.innerHTML = "";
+  lista.forEach(i => {
+    const div = document.createElement("div");
+    div.className = "peca";
+    const detalhe = [i.medida, i.observacao].filter(Boolean).map(esc).join(" · ");
+    div.innerHTML = '<div class="meio"><strong>' + esc(i.nome) + "</strong>" +
+      (detalhe ? "<span>" + detalhe + "</span>" : "") + "</div>" +
+      '<div class="qtd"><strong>' + fmt(i.quantidade, Number.isInteger(i.quantidade) ? 0 : 1) + "</strong><span>em estoque</span></div>" +
+      '<div class="mais-menos"><button aria-label="Aumentar quantidade">+</button><button aria-label="Diminuir quantidade">−</button></div>' +
+      '<button class="hist-excluir" aria-label="Excluir peça" title="Excluir peça">✕</button>';
+    const botoes = div.querySelectorAll(".mais-menos button");
+    botoes[0].onclick = () => mexerPeca(i, 1);
+    botoes[1].onclick = () => mexerPeca(i, -1);
+    div.querySelector(".hist-excluir").onclick = () => excluirPeca(i);
+    box.appendChild(div);
+  });
+}
+function mexerPeca(i, delta){
+  const novo = Math.round((i.quantidade + delta) * 100) / 100;
+  if (novo < 0) return;
+  i.quantidade = novo;
+  i.atualizadoEm = new Date().toISOString();
+  persistirEstoque(); renderPecas();
+}
+async function excluirPeca(i){
+  if (!confirm("Excluir esta peça do estoque?\n" + i.nome + (i.medida ? " · " + i.medida : "") + "\nEla sai do estoque e do banco, sem volta.")) return;
+  if (!estoqueExcluidos.includes(i.id)) estoqueExcluidos.push(i.id);
+  estoque = estoque.filter(x => x.id !== i.id);
+  salvarEstoqueLocal(); renderPecas();
+  if (temSupabase){
+    try { await supaFetch("estoque_itens?id=eq." + i.id, { method: "DELETE" }); estoqueExcluidos = estoqueExcluidos.filter(x => x !== i.id); salvarEstoqueLocal(); }
+    catch(e){ statusSync("Sem internet\nexclui do banco quando voltar"); }
+  }
+}
+$("buscaPeca").addEventListener("input", renderPecas);
+$("btnAdicionarPeca").onclick = () => {
+  const nome = $("pecaNome").value.trim();
+  const medida = $("pecaMedida").value.trim();
+  const qtd = parseFloat($("pecaQtd").value);
+  const obs = $("pecaObs").value.trim();
+  if (!nome){ $("erroPeca").textContent = "Coloca o nome da peça."; return; }
+  if (!(qtd >= 0)){ $("erroPeca").textContent = "Coloca a quantidade em estoque. Ex.: 3."; return; }
+  $("erroPeca").textContent = "";
+  estoque.push({ id: uid(), tipo: "peca", nome, medida, quantidade: qtd,
+    litrosPorTambor: null, observacao: obs, atualizadoEm: new Date().toISOString() });
+  $("pecaNome").value = ""; $("pecaMedida").value = ""; $("pecaQtd").value = ""; $("pecaObs").value = "";
+  persistirEstoque(); renderPecas();
+};
 
 /* ===== PDF para a gerência (gerado no aparelho, sem biblioteca) ===== */
 function baixarPDF(){
