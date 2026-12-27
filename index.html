@@ -77,6 +77,8 @@
   .oculto{display:none!important}
   .aviso{font-size:13px;color:#9a958c;text-align:center;margin-top:12px;line-height:1.5}
   .erro{color:#ff6b6b;font-weight:700;font-size:14px;margin-top:12px;min-height:18px}
+  .btn-excluir{display:block;width:100%;background:none;border:0;color:#ff6b6b;font-family:inherit;font-size:14px;font-weight:800;padding:14px;cursor:pointer;text-align:center}
+  .hist-excluir{flex:none;background:#2a1214;border:1px solid #5c2226;color:#ff6b6b;border-radius:12px;width:42px;height:42px;font-size:17px;cursor:pointer;font-family:inherit}
 </style>
 </head>
 <body>
@@ -116,7 +118,7 @@
         </div>
       </div>
       <button class="btn btn-laranja" id="btnIrFechar">FECHAR CICLO</button>
-      <button class="btn btn-cinza" id="btnCancelarCiclo">Cancelar este ciclo</button>
+      <button class="btn-excluir" id="btnCancelarCiclo">Excluir este ciclo</button>
     </div>
 
     <div id="fecharBox" class="oculto">
@@ -217,6 +219,8 @@ function uid(){ return (crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx
 
 /* ===== Dados: celular primeiro, Supabase quando ligado ===== */
 let ciclos = [];
+let excluidos = [];
+try { excluidos = JSON.parse(localStorage.getItem(CHAVE + "-excluidos") || "[]"); } catch(e){ excluidos = []; }
 try { ciclos = JSON.parse(localStorage.getItem(CHAVE) || "[]"); } catch(e){ ciclos = []; }
 const CFG = window.LUBRITEC_CONFIG || {};
 const temSupabase = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
@@ -224,7 +228,7 @@ const syncEl = document.getElementById("syncStatus");
 function statusSync(txt){ syncEl.textContent = txt; }
 statusSync(temSupabase ? "Banco ligado" : "Guardando\nno celular");
 
-function salvarLocal(){ localStorage.setItem(CHAVE, JSON.stringify(ciclos)); }
+function salvarLocal(){ localStorage.setItem(CHAVE, JSON.stringify(ciclos)); localStorage.setItem(CHAVE + "-excluidos", JSON.stringify(excluidos)); }
 async function supaFetch(caminho, opcoes){
   const r = await fetch(CFG.supabaseUrl.replace(/\/$/,"") + "/rest/v1/" + caminho, Object.assign({
     headers: { "apikey": CFG.supabaseAnonKey, "Authorization": "Bearer " + CFG.supabaseAnonKey, "Content-Type": "application/json", "Prefer": "return=representation" }
@@ -250,7 +254,9 @@ async function sincronizar(){
   if (!temSupabase) return;
   try {
     statusSync("Sincronizando…");
-    const remotos = (await supaFetch("ciclos?select=*&order=data_inicio.asc")).map(doBanco);
+    for (const id of excluidos.slice()){ try { await supaFetch("ciclos?id=eq." + id, { method: "DELETE" }); excluidos = excluidos.filter(x => x !== id); } catch(e){} }
+    salvarLocal();
+    const remotos = (await supaFetch("ciclos?select=*&order=data_inicio.asc")).map(doBanco).filter(c => !excluidos.includes(c.id));
     const mapa = {};
     remotos.forEach(c => mapa[c.id] = c);
     ciclos.forEach(c => { if (!mapa[c.id] || new Date(c.atualizadoEm) > new Date(mapa[c.id].atualizadoEm)) mapa[c.id] = c; });
@@ -261,9 +267,17 @@ async function sincronizar(){
   } catch(e){ statusSync("Sem internet\n guardando no celular"); }
   render();
 }
-async function apagarRemoto(id){
-  if (!temSupabase) return;
-  try { await supaFetch("ciclos?id=eq." + id, { method: "DELETE" }); } catch(e){}
+async function excluirCiclo(c){
+  const detalhe = fmt(c.litros,0) + " L desde " + fmtData(c.dataInicio) + (c.status === "fechado" ? " até " + fmtData(c.dataFim) : " (ainda rodando)");
+  if (!confirm("Excluir este ciclo?\n" + detalhe + "\nEle sai do histórico e do banco, sem volta.")) return;
+  if (!excluidos.includes(c.id)) excluidos.push(c.id);
+  ciclos = ciclos.filter(x => x.id !== c.id);
+  if (ultimoFechado && ultimoFechado.id === c.id) ultimoFechado = null;
+  salvarLocal(); render();
+  if (temSupabase){
+    try { await supaFetch("ciclos?id=eq." + c.id, { method: "DELETE" }); excluidos = excluidos.filter(x => x !== c.id); salvarLocal(); statusSync("Banco ligado\ntudo guardado"); }
+    catch(e){ statusSync("Sem internet\nexclui do banco quando voltar"); }
+  }
 }
 function persistir(){ salvarLocal(); sincronizar(); }
 
@@ -331,11 +345,7 @@ function mostrarAberto(c){
   };
   tick(); relogioTimer = setInterval(tick, 1000);
 }
-$("btnCancelarCiclo").onclick = () => {
-  const c = cicloAberto(); if (!c) return;
-  if (!confirm("Cancelar este ciclo aberto?")) return;
-  ciclos = ciclos.filter(x => x.id !== c.id); apagarRemoto(c.id); persistir(); render();
-};
+$("btnCancelarCiclo").onclick = () => { const c = cicloAberto(); if (c) excluirCiclo(c); };
 
 $("btnIrFechar").onclick = () => {
   const c = cicloAberto(); if (!c) return;
@@ -426,7 +436,8 @@ function renderHistorico(){
     div.innerHTML = '<div class="ponto ' + r.cor + '"></div><div class="meio"><strong>' + fmt(c.litros,0) + " L em " + r.dias + (r.dias === 1 ? " dia" : " dias") + "</strong><span>" +
       fmtData(c.dataInicio) + " até " + fmtData(c.dataFim) + " · " + fmt(r.litrosDia,1) + " L/dia</span></div>" +
       '<div class="dir"><strong>' + (r.gt !== null ? fmt(r.gt,2) + " g/t" : "— g/t") + "</strong><span>" +
-      (r.cor === "verde" ? "certo" : r.cor === "amarelo" ? "atenção" : "crítico") + "</span></div>";
+      (r.cor === "verde" ? "certo" : r.cor === "amarelo" ? "atenção" : "crítico") + '</span></div><button class="hist-excluir" aria-label="Excluir ciclo" title="Excluir ciclo" aria-hidden="false">✕</button>';
+    div.querySelector(".hist-excluir").onclick = (e) => { e.stopPropagation(); excluirCiclo(c); };
     div.onclick = () => { ultimoFechado = c; mostrarResultado(c); trocarView("ciclo"); };
     lista.appendChild(div);
   });
