@@ -46,6 +46,12 @@
   .selo.verde{background:#0e2a1a;color:#3ddc84;border:1px solid #1d5c38}
   .selo.amarelo{background:#2c2307;color:#ffd23f;border:1px solid #6b5510}
   .selo.vermelho{background:#2c1012;color:#ff6b6b;border:1px solid #6e242a}
+  .durou{background:#16161a;border:1px solid #26262c;border-radius:20px;padding:22px 16px;text-align:center;margin-bottom:16px}
+  .durou .rotulo{font-size:13px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#9a958c}
+  .durou .numero{font-size:54px;font-weight:900;line-height:1.1;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+  .durou .numero small{font-size:20px;color:#b7b1a6;font-weight:800}
+  .durou .padrao{color:#b7b1a6;font-size:14px}
+  .hist-dias{color:#ffb35c}
   .linha-resultado{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:16px 0;border-bottom:1px solid #26262c}
   .linha-resultado:last-of-type{border-bottom:0}
   .linha-resultado .rotulo{font-size:16px;font-weight:700}
@@ -63,7 +69,7 @@
   .ponto.verde{background:#3ddc84}.ponto.amarelo{background:#ffd23f}.ponto.vermelho{background:#ff5252}
   .hist-item .meio{flex:1;min-width:0}
   .hist-item .meio strong{font-size:16px}
-  .hist-item .meio span{display:block;color:#9a958c;font-size:13px;margin-top:2px}
+  .hist-item .meio>span{display:block;color:#9a958c;font-size:13px;margin-top:2px}
   .hist-item .dir{text-align:right}
   .hist-item .dir strong{font-size:18px}
   .hist-item .dir span{display:block;color:#9a958c;font-size:12px}
@@ -401,7 +407,11 @@ function mostrarResultado(c){
     gtHTML = '<div class="gt"><div class="titulo">Gramas por tonelada de cana</div>' +
       '<div class="meta" style="margin-top:10px">Sem as toneladas não sai o g/t. Dá para colocar depois no histórico.</div></div>';
   }
+  const esperado = diasEsperados(c.litros);
   $("resultadoCorpo").innerHTML =
+    '<div class="durou"><div class="rotulo">O óleo durou</div>' +
+    '<div class="numero ' + corDia + '">' + r.dias + ' <small>' + (r.dias === 1 ? "dia" : "dias") + "</small></div>" +
+    '<div class="padrao">Padrão de ' + fmt(c.litros,0) + " L: " + fmt(esperado, esperado % 1 ? 1 : 0) + " dias</div></div>" +
     '<div class="card">' +
     '<div class="linha-resultado"><div class="rotulo">Gastou por dia<small>padrão 40 L/dia</small></div><div class="valor ' + corDia + '">' + fmt(r.litrosDia,1) + ' <small>L/dia</small></div></div>' +
     '<div class="linha-resultado"><div class="rotulo">Gastou por hora</div><div class="valor">' + fmt(r.litrosHora,2) + ' <small>L/hora</small></div></div>' +
@@ -433,7 +443,7 @@ function renderHistorico(){
     const r = calcular(c.litros, c.dias, c.toneladasDia || 0);
     const div = document.createElement("div");
     div.className = "hist-item";
-    div.innerHTML = '<div class="ponto ' + r.cor + '"></div><div class="meio"><strong>' + fmt(c.litros,0) + " L em " + r.dias + (r.dias === 1 ? " dia" : " dias") + "</strong><span>" +
+    div.innerHTML = '<div class="ponto ' + r.cor + '"></div><div class="meio"><strong>' + fmt(c.litros,0) + ' L · <span class="hist-dias">durou ' + r.dias + (r.dias === 1 ? " dia" : " dias") + "</span></strong><span>" +
       fmtData(c.dataInicio) + " até " + fmtData(c.dataFim) + " · " + fmt(r.litrosDia,1) + " L/dia</span></div>" +
       '<div class="dir"><strong>' + (r.gt !== null ? fmt(r.gt,2) + " g/t" : "— g/t") + "</strong><span>" +
       (r.cor === "verde" ? "certo" : r.cor === "amarelo" ? "atenção" : "crítico") + '</span></div><button class="hist-excluir" aria-label="Excluir ciclo" title="Excluir ciclo" aria-hidden="false">✕</button>';
