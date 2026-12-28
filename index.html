@@ -179,6 +179,11 @@
   .grade-graxas{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
   .cartao-graxa{width:calc((100% - 20px)/3);min-width:0;background:#101013;border:1px solid #26262c;border-radius:16px;padding:14px 6px;text-align:center}
   .cartao-graxa .nome{display:flex;align-items:center;justify-content:center;min-height:42px;font-size:14px;font-weight:900;line-height:1.25;overflow-wrap:anywhere}
+  .cartao-graxa button.nome{width:100%;background:none;border:0;color:#f5f2ec;font-family:inherit;cursor:pointer;padding:0}
+  .cartao-graxa .editar-nome input{width:100%;box-sizing:border-box;background:#16161a;border:1px solid #3a3a42;border-radius:10px;color:#f5f2ec;font-family:inherit;font-size:14px;font-weight:800;padding:9px 6px;text-align:center}
+  .cartao-graxa .editar-nome .acoes{display:flex;gap:5px;margin-top:6px}
+  .cartao-graxa .editar-nome .acoes button{flex:1;background:#222228;border:0;border-radius:9px;color:#f5f2ec;font-family:inherit;font-size:11px;font-weight:900;padding:8px 2px;cursor:pointer}
+  .cartao-graxa .editar-nome .acoes .salvar{background:#ffb300;color:#161006}
   .cartao-graxa .qtd{display:block;font-size:30px;font-weight:900;line-height:1.1;color:#ffb35c;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
   .cartao-graxa .qtd.zero{color:#ff6b6b}
   .cartao-graxa .unidade{display:block;color:#9a958c;font-size:11px;font-weight:800;text-transform:uppercase}
@@ -584,7 +589,7 @@ function itemOleo(){
   return o;
 }
 itemOleo();
-const GRAXAS_PADRAO = ["Renolite","Copalub","LTG","MPFBI","Toar Vapor","Tribotec","Sapire","Cinta Plex","Turmalina","Alimentícia"];
+const GRAXAS_PADRAO = ["Renolite","Acopla Lub","LTG","MPFBI","Toar Vapor","Tribotec","Sapire","Cinta Plex","Turmalina","Alimentícia"];
 const OLEOS_EXTRAS = [
   { id: "00000000-0000-4000-8000-000000000201", tipo: "oleo25000", nome: "Óleo 25000", uso: "moenda · rodete" },
   { id: "00000000-0000-4000-8000-000000000202", tipo: "oleow68", nome: "Óleo W68", uso: "só estoque" }
@@ -602,6 +607,11 @@ function garantirItensPadrao(){
       estoque.push({ id: o.id, tipo: o.tipo, nome: o.nome, medida: "", quantidade: 0,
         litrosPorTambor: 200, observacao: o.uso, atualizadoEm: "1970-01-01T00:00:00.000Z" });
   });
+  const acopla = estoque.find(i => i.id === "00000000-0000-4000-8000-000000000102");
+  if (acopla && acopla.nome === "Copalub"){
+    acopla.nome = "Acopla Lub";
+    acopla.atualizadoEm = new Date().toISOString();
+  }
   estoque.forEach(i => {
     if (!(i.quantidade >= 0)) i.quantidade = 0;
     if ((i.tipo === "oleo25000" || i.tipo === "oleow68") && !(i.litrosPorTambor > 0)) i.litrosPorTambor = 200;
@@ -610,8 +620,12 @@ function garantirItensPadrao(){
 garantirItensPadrao();
 function graxas(){ garantirItensPadrao(); return estoque.filter(i => i.tipo === "graxa")
   .sort((a,b) => {
-    const ia = GRAXAS_PADRAO.indexOf(a.nome), ib = GRAXAS_PADRAO.indexOf(b.nome);
-    if (ia >= 0 || ib >= 0) return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+    const ordem = i => {
+      const m = String(i.id).match(/000000000(1\d\d)$/);
+      return m ? Number(m[1]) : 999;
+    };
+    const ia = ordem(a), ib = ordem(b);
+    if (ia !== ib) return ia - ib;
     return a.nome.localeCompare(b.nome, "pt-BR");
   }); }
 function oleosExtras(){ garantirItensPadrao(); return OLEOS_EXTRAS.map(o => estoque.find(i => i.id === o.id)).filter(Boolean); }
@@ -1187,10 +1201,16 @@ function corrigirItemEstoque(item, unidade){
   item.atualizadoEm = new Date().toISOString();
   persistirEstoque(); renderEstoque();
 }
+let graxaEditandoId = null;
 function cartaoGraxa(g){
   const div = document.createElement("div");
   div.className = "cartao-graxa";
-  div.innerHTML = '<span class="nome">' + esc(g.nome) + (g.observacao ? "<br><small>" + esc(g.observacao) + "</small>" : "") + "</span>" +
+  const editando = graxaEditandoId === g.id;
+  div.innerHTML = (editando
+      ? '<div class="editar-nome"><input type="text" value="' + esc(g.nome) + '" aria-label="Nome da graxa">' +
+        '<div class="erro"></div><div class="acoes"><button class="salvar">Salvar nome</button><button class="cancelar">Cancelar</button></div></div>'
+      : '<button class="nome" title="Toque para editar o nome" aria-label="Editar nome de ' + esc(g.nome) + '">' + esc(g.nome) +
+        (g.observacao ? "<br><small>" + esc(g.observacao) + "</small>" : "") + "</button>") +
     '<span class="qtd' + (g.quantidade <= 0 ? " zero" : "") + '">' + fmtQtd(g.quantidade) + "</span>" +
     '<span class="unidade">kg</span>' +
     '<div class="mais-menos-linha"><button aria-label="Tirar 1 kg de ' + esc(g.nome) + '">−</button>' +
@@ -1200,6 +1220,26 @@ function cartaoGraxa(g){
   botoes[0].onclick = () => mexerItemEstoque(g, -1);
   botoes[1].onclick = () => mexerItemEstoque(g, 1);
   div.querySelector(".btn-corrigir").onclick = () => corrigirItemEstoque(g, "kg");
+  if (editando){
+    const campo = div.querySelector(".editar-nome input");
+    const salvar = () => {
+      const nome = campo.value.trim();
+      if (!nome){ div.querySelector(".editar-nome .erro").textContent = "Coloca o nome da graxa."; return; }
+      if (graxas().some(x => x.id !== g.id && normalizarTxt(x.nome) === normalizarTxt(nome))){
+        div.querySelector(".editar-nome .erro").textContent = "Essa graxa já está na lista."; return;
+      }
+      g.nome = nome;
+      g.atualizadoEm = new Date().toISOString();
+      graxaEditandoId = null;
+      persistirEstoque(); renderEstoque();
+    };
+    div.querySelector(".salvar").onclick = salvar;
+    div.querySelector(".cancelar").onclick = () => { graxaEditandoId = null; renderEstoque(); };
+    campo.onkeydown = e => { if (e.key === "Enter") salvar(); if (e.key === "Escape"){ graxaEditandoId = null; renderEstoque(); } };
+    setTimeout(() => { campo.focus(); campo.select(); }, 0);
+  } else {
+    div.querySelector("button.nome").onclick = () => { graxaEditandoId = g.id; renderEstoque(); };
+  }
   return div;
 }
 function renderGraxasEm(box){
@@ -1304,7 +1344,43 @@ function renderDetalheInicio(){
   } else if (detalheInicioAberto === "mangueiras"){
     const lista = mangueiras().sort((a,b) => a.nome.localeCompare(b.nome, "pt-BR"));
     titulo.textContent = "Mangueiras · " + fmtQtd(lista.reduce((t,i) => t + i.quantidade, 0));
-    if (!lista.length) box.insertAdjacentHTML("beforeend", '<div class="vazio">Nenhuma mangueira cadastrada ainda.<br>Cadastra em Estoque → Adicionar material → Outros.</div>');
+    const form = document.createElement("div");
+    form.className = "card";
+    form.innerHTML = '<h2 style="font-size:18px;font-weight:900">Nova mangueira</h2>' +
+      '<label for="novaMangueiraNome">Nome da mangueira</label><input type="text" id="novaMangueiraNome" placeholder="Ex.: Mangueira 3/8">' +
+      '<label for="novaMangueiraMedida">Medida / tamanho</label><input type="text" id="novaMangueiraMedida" placeholder="Ex.: 3/8 · 2 m">' +
+      '<label for="novaMangueiraQtd">Quantidade</label><input type="number" id="novaMangueiraQtd" inputmode="numeric" min="0" placeholder="Ex.: 3">' +
+      '<label for="novaMangueiraObs">Observação</label><input type="text" id="novaMangueiraObs" placeholder="Ex.: fica na prateleira de cima">' +
+      '<div class="erro" id="erroNovaMangueira"></div>' +
+      '<button class="btn btn-laranja" id="btnNovaMangueira">CADASTRAR MANGUEIRA</button>';
+    box.appendChild(form);
+    const cadastrarMangueira = () => {
+      let nome = form.querySelector("#novaMangueiraNome").value.trim();
+      const medida = form.querySelector("#novaMangueiraMedida").value.trim();
+      const qtd = parseFloat(form.querySelector("#novaMangueiraQtd").value);
+      const obs = form.querySelector("#novaMangueiraObs").value.trim();
+      if (!nome){ form.querySelector("#erroNovaMangueira").textContent = "Coloca o nome da mangueira."; return; }
+      if (!(qtd >= 0)){ form.querySelector("#erroNovaMangueira").textContent = "Coloca a quantidade em estoque. Ex.: 3."; return; }
+      if (!normalizarTxt(nome).includes("mangueira")) nome = "Mangueira " + nome;
+      estoque.push({ id: uid(), tipo: "peca", nome, medida, quantidade: qtd,
+        litrosPorTambor: null, observacao: obs, atualizadoEm: new Date().toISOString() });
+      persistirEstoque(); renderEstoque();
+    };
+    form.querySelector("#btnNovaMangueira").onclick = cadastrarMangueira;
+    if (!lista.length){
+      const vazio = document.createElement("div");
+      vazio.className = "vazio";
+      vazio.innerHTML = "Nenhuma mangueira cadastrada ainda.";
+      const btn = document.createElement("button");
+      btn.className = "btn btn-laranja";
+      btn.textContent = "Cadastrar a primeira mangueira";
+      btn.onclick = () => {
+        form.scrollIntoView({ behavior: "smooth", block: "start" });
+        form.querySelector("#novaMangueiraNome").focus();
+      };
+      vazio.appendChild(btn);
+      box.appendChild(vazio);
+    }
     lista.forEach(i => box.appendChild(linhaDetalhePeca(i)));
   } else if (detalheInicioAberto === "pecas"){
     const lista = pecasAvulsas().sort((a,b) => a.nome.localeCompare(b.nome, "pt-BR"));
