@@ -168,6 +168,7 @@
   .cartao-oleo .qtd{display:block;font-size:34px;font-weight:900;line-height:1.15;color:#ffb35c;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
   .cartao-oleo .qtd.zero{color:#ff6b6b}
   .cartao-oleo .tamb{display:block;color:#b7b1a6;font-size:13px;font-weight:700}
+  .cartao-oleo .galao,.oleo-extra .galao{display:block;margin:8px auto 2px;line-height:0}
   .grade-categorias{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .cartao-categoria{background:#16161a;border:1px solid #26262c;border-radius:20px;color:#f5f2ec;font-family:inherit;padding:18px 10px;text-align:center;cursor:pointer;min-width:0}
   .cartao-categoria .nome{display:block;font-size:17px;font-weight:900;margin-top:4px}
@@ -1144,16 +1145,18 @@ function desenhoPeca(tipo){
     '<path d="M10 22 L32 32 L54 22 M32 32 L32 56" stroke="' + steel + '" stroke-width="3.5"/>' +
     '<path d="M32 36 C34.5 40 37 42.5 37 45.5 A5 5 0 0 1 27 45.5 C27 42.5 29.5 40 32 36 Z" stroke="' + amber + '" stroke-width="2.8" stroke-linejoin="round"/></svg>';
 }
-function desenhoTambor(litros, litrosPorTambor){
+function desenhoTambor(litros, litrosPorTambor, idUnico, largura, alturaSvg){
   const nivel = litros <= 0 ? 0 : Math.min(litros / (litrosPorTambor || 200), 1);
   const topo = 18, fundo = 142, altura = (fundo - topo) * nivel;
-  return '<svg width="100" height="128" viewBox="0 0 100 150" role="img" aria-label="Tambor de óleo com ' +
+  const id = String(idUnico || "principal").replace(/[^a-zA-Z0-9_-]/g, "");
+  const idGradiente = "oleoTambor" + id, idCorte = "corteTambor" + id;
+  return '<svg width="' + (largura || 100) + '" height="' + (alturaSvg || 128) + '" viewBox="0 0 100 150" role="img" aria-label="Tambor de óleo com ' +
     fmt(litros,0) + ' litros em estoque">' +
-    '<defs><linearGradient id="oleoTambor" x1="0" y1="0" x2="0" y2="1">' +
+    '<defs><linearGradient id="' + idGradiente + '" x1="0" y1="0" x2="0" y2="1">' +
     '<stop offset="0%" stop-color="#ffc21a"/><stop offset="100%" stop-color="#ff6a00"/></linearGradient>' +
-    '<clipPath id="corteTambor"><rect x="14" y="' + topo + '" width="72" height="' + (fundo-topo) + '" rx="7"/></clipPath></defs>' +
+    '<clipPath id="' + idCorte + '"><rect x="14" y="' + topo + '" width="72" height="' + (fundo-topo) + '" rx="7"/></clipPath></defs>' +
     '<rect x="14" y="' + topo + '" width="72" height="' + (fundo-topo) + '" rx="7" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.35)" stroke-width="2.5"/>' +
-    (nivel > 0 ? '<rect x="14" y="' + (fundo-altura) + '" width="72" height="' + altura + '" fill="url(#oleoTambor)" clip-path="url(#corteTambor)" opacity="0.92"/>' : "") +
+    (nivel > 0 ? '<rect x="14" y="' + (fundo-altura) + '" width="72" height="' + altura + '" fill="url(#' + idGradiente + ')" clip-path="url(#' + idCorte + ')" opacity="0.92"/>' : "") +
     '<ellipse cx="50" cy="' + topo + '" rx="36" ry="7" fill="rgba(255,255,255,0.10)" stroke="rgba(255,255,255,0.4)" stroke-width="2.5"/>' +
     '<path d="M14 52 L86 52 M14 108 L86 108" stroke="rgba(0,0,0,0.35)" stroke-width="3"/>' +
     '<path d="M50 62 C55 72 62 79 62 87 A12 12 0 0 1 38 87 C38 79 45 72 50 62 Z" fill="none" stroke="' +
@@ -1217,6 +1220,7 @@ function cartaoOleoExtra(o, noEstoque){
     b.className = "cartao-oleo";
     b.setAttribute("aria-label", o.nome + ": " + fmtQtd(o.quantidade) + " litros em estoque. Ir para o estoque");
     b.innerHTML = '<span class="nome">' + esc(o.nome) + '</span><span class="uso">' + esc(def.uso || "só estoque") + "</span>" +
+      '<span class="galao">' + desenhoTambor(o.quantidade, o.litrosPorTambor || 200, "inicio" + o.tipo, 72, 92) + "</span>" +
       '<span class="qtd' + (o.quantidade <= 0 ? " zero" : "") + '">' + fmtQtd(o.quantidade) + " L</span>" +
       '<span class="tamb">' + rotuloTambores + "</span>";
     b.onclick = () => { renderEstoque(); trocarView("estoque"); };
@@ -1225,6 +1229,7 @@ function cartaoOleoExtra(o, noEstoque){
   const div = document.createElement("div");
   div.className = "card";
   div.innerHTML = '<div class="nome">' + esc(o.nome) + '</div><div class="uso">' + esc(def.uso || "só estoque") + "</div>" +
+    '<div class="galao">' + desenhoTambor(o.quantidade, o.litrosPorTambor || 200, "estoque" + o.tipo, 72, 92) + "</div>" +
     '<div class="qtd' + (o.quantidade <= 0 ? " zero" : "") + '">' + fmtQtd(o.quantidade) + " L</div>" +
     '<div class="tamb">' + rotuloTambores + " de " + fmt(o.litrosPorTambor || 200,0) + " L</div>" +
     '<div class="mais-menos-linha"><button aria-label="Tirar 1 tambor de ' + esc(o.nome) + '">−</button>' +
