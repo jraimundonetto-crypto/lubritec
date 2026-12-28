@@ -136,6 +136,31 @@
   .previa-material{background:#241708;border:1px solid #6b4208;border-radius:20px;padding:20px 14px;text-align:center;margin:16px 0}
   .previa-material .conta{font-size:34px;font-weight:900;line-height:1.2;color:#ffb35c;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
   .previa-material .fica{color:#b7b1a6;font-size:14px;margin-top:7px;line-height:1.5}
+  nav button{font-size:12px;padding:14px 0 12px}
+  .inicio-oleo{display:flex;align-items:center;gap:16px}
+  .inicio-oleo .info{min-width:0;flex:1}
+  .inicio-oleo .rotulo{font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#ffb35c}
+  .inicio-oleo .litros{font-size:52px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .inicio-oleo .litros small{font-size:20px;color:#b7b1a6}
+  .inicio-oleo .tamb{color:#b7b1a6;font-size:15px;font-weight:700;line-height:1.45}
+  .btn-mini{display:inline-block;margin-top:10px;background:#222228;border:1px solid #ff8a00;color:#ffb35c;border-radius:12px;padding:10px 14px;font-family:inherit;font-size:14px;font-weight:900;cursor:pointer}
+  .ciclo-rodando{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:#16161a;border:1px solid #26262c;border-radius:16px;color:#f5f2ec;font-family:inherit;font-size:15px;font-weight:800;padding:16px;margin-bottom:16px;cursor:pointer}
+  .ciclo-rodando span:last-child{color:#b7b1a6;font-variant-numeric:tabular-nums}
+  .grade-pecas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .cartao-peca{background:#16161a;border:1px solid #26262c;border-radius:20px;color:#f5f2ec;font-family:inherit;padding:16px 10px;text-align:center;cursor:pointer;min-width:0}
+  .cartao-peca .nome{display:block;font-size:15px;font-weight:800;line-height:1.3;margin-top:6px;overflow-wrap:anywhere}
+  .cartao-peca .qtd{display:block;font-size:38px;font-weight:900;line-height:1.1;color:#ffb35c;font-variant-numeric:tabular-nums}
+  .cartao-peca .qtd.zero{color:#ff6b6b}
+  .cartao-peca .sem{display:block;color:#ff6b6b;font-size:12px;font-weight:800}
+  .pedido{background:#16161a;border:1px solid #26262c;border-radius:16px;padding:16px;margin-bottom:10px}
+  .pedido .topo{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .pedido .mat{font-size:17px;font-weight:900;line-height:1.3;overflow-wrap:anywhere}
+  .pedido .mat b{color:#ffb35c}
+  .pedido .cod{flex:none;background:#222228;color:#b7b1a6;border-radius:99px;padding:5px 10px;font-size:12px;font-weight:800;overflow-wrap:anywhere}
+  .pedido p{font-size:15px;margin-top:6px;line-height:1.45;overflow-wrap:anywhere}
+  .pedido .acoes{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .pedido .acoes button{background:#222228;border:0;color:#f5f2ec;border-radius:12px;padding:11px 16px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}
+  .pedido .acoes .apagar{color:#ff6b6b}
   .btn-voltar-folha{display:block;width:100%;background:none;border:0;color:#b7b1a6;font-family:inherit;font-size:15px;font-weight:800;padding:15px;cursor:pointer}
 </style>
 </head>
@@ -147,8 +172,27 @@
     <div class="sync" id="syncStatus"></div>
   </header>
 
+  <!-- INÍCIO -->
+  <section id="viewInicio">
+    <div class="card">
+      <div class="inicio-oleo">
+        <div id="inicioTambor"></div>
+        <div class="info">
+          <div class="rotulo">Óleo em estoque</div>
+          <div class="litros" id="inicioLitros">0 <small>L</small></div>
+          <div class="tamb" id="inicioTambores"></div>
+          <button class="btn-mini" id="btnInicioEstoque">Atualizar estoque</button>
+        </div>
+      </div>
+    </div>
+    <button class="ciclo-rodando oculto" id="btnInicioCiclo"></button>
+    <h1 style="font-size:22px">Peças em estoque</h1>
+    <div class="grade-pecas" id="gradePecas"></div>
+    <p class="aviso">Toque numa peça para mexer no estoque. Peça nova cadastrada aparece aqui.</p>
+  </section>
+
   <!-- CICLO -->
-  <section id="viewCiclo">
+  <section id="viewCiclo" class="oculto">
     <div id="abrirBox">
       <h1>Abrir ciclo</h1>
       <p class="sub">Colocou óleo na caixa? Lança aqui, que já sai do estoque automaticamente. Padrão: cada 200 L tem que durar 5 dias.</p>
@@ -252,6 +296,31 @@
     <button class="btn-materiais" id="btnMateriais" aria-expanded="false">Materiais <span class="seta">▾</span></button>
     <div id="listaPecas" class="oculto"></div>
   </section>
+  <!-- PEDIDOS -->
+  <section id="viewPedidos" class="oculto">
+    <h1>Pedidos</h1>
+    <p class="sub">Pedidos da lubrificação industrial da Usina Santo Ângelo.</p>
+    <p class="sub" id="pedidosTotal" style="margin-top:-12px;font-weight:800;color:#f5f2ec"></p>
+    <div id="pedidosPdfBox" class="oculto">
+      <button class="btn btn-cinza" id="btnPdfPedidos">BAIXAR PDF DOS PEDIDOS</button>
+      <p class="aviso">Sai com Lubritec, o título da Usina Santo Ângelo e a tabela: código, produto, quantidade e aplicação.</p>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2 id="pedidoFormTitulo" style="font-size:20px;font-weight:900">Novo pedido</h2>
+      <label for="pedidoCodigo">1 · Código do material</label>
+      <input type="text" id="pedidoCodigo" placeholder="Ex.: 123456">
+      <label for="pedidoMaterial">2 · Material</label>
+      <input type="text" id="pedidoMaterial" placeholder="Ex.: Óleo de moenda">
+      <label for="pedidoQuantidade">3 · Quantidade</label>
+      <input type="text" id="pedidoQuantidade" placeholder="Ex.: 5 tambores">
+      <label for="pedidoAplicacao">4 · Aplicação — para onde vai</label>
+      <input type="text" id="pedidoAplicacao" placeholder="Ex.: Moenda 1">
+      <div class="erro" id="erroPedido"></div>
+      <button class="btn btn-laranja" id="btnSalvarPedido">ADICIONAR PEDIDO</button>
+      <button class="btn-voltar-folha oculto" id="btnCancelarEdicaoPedido">Cancelar correção</button>
+    </div>
+    <div id="listaPedidos"></div>
+  </section>
 </div>
 
 <!-- ADICIONAR MATERIAL -->
@@ -314,8 +383,10 @@
 </div>
 
 <nav>
-  <button id="navCiclo" class="ativo">Ciclo</button>
+  <button id="navInicio" class="ativo">Início</button>
+  <button id="navCiclo">Ciclo</button>
   <button id="navEstoque">Estoque</button>
+  <button id="navPedidos">Pedidos</button>
   <button id="navHistorico">Histórico</button>
 </nav>
 
@@ -374,13 +445,19 @@ let ciclos = [];
 let excluidos = [];
 try { excluidos = JSON.parse(localStorage.getItem(CHAVE + "-excluidos") || "[]"); } catch(e){ excluidos = []; }
 try { ciclos = JSON.parse(localStorage.getItem(CHAVE) || "[]"); } catch(e){ ciclos = []; }
+/* Quais ciclos já baixaram do estoque (guardado no aparelho, pois a tabela
+   ciclos não tem essa coluna; sem isso, excluir após sincronizar não devolveria). */
+let ciclosBaixados = [];
+try { ciclosBaixados = JSON.parse(localStorage.getItem(CHAVE + "-baixados") || "[]"); } catch(e){ ciclosBaixados = []; }
+if (!Array.isArray(ciclosBaixados)) ciclosBaixados = [];
+ciclos.forEach(c => { if (c.estoqueBaixado && !ciclosBaixados.includes(c.id)) ciclosBaixados.push(c.id); });
 const CFG = window.LUBRITEC_CONFIG || {};
 const temSupabase = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
 const syncEl = document.getElementById("syncStatus");
 function statusSync(txt){ syncEl.textContent = txt; }
 statusSync(temSupabase ? "Banco ligado" : "Guardando\nno celular");
 
-function salvarLocal(){ localStorage.setItem(CHAVE, JSON.stringify(ciclos)); localStorage.setItem(CHAVE + "-excluidos", JSON.stringify(excluidos)); }
+function salvarLocal(){ localStorage.setItem(CHAVE, JSON.stringify(ciclos)); localStorage.setItem(CHAVE + "-excluidos", JSON.stringify(excluidos)); localStorage.setItem(CHAVE + "-baixados", JSON.stringify(ciclosBaixados)); }
 async function supaFetch(caminho, opcoes){
   const r = await fetch(CFG.supabaseUrl.replace(/\/$/,"") + "/rest/v1/" + caminho, Object.assign({
     headers: { "apikey": CFG.supabaseAnonKey, "Authorization": "Bearer " + CFG.supabaseAnonKey, "Content-Type": "application/json", "Prefer": "return=representation" }
@@ -413,23 +490,27 @@ async function sincronizar(){
     remotos.forEach(c => mapa[c.id] = c);
     ciclos.forEach(c => { if (!mapa[c.id] || new Date(c.atualizadoEm) > new Date(mapa[c.id].atualizadoEm)) mapa[c.id] = c; });
     ciclos = Object.values(mapa).sort((a,b) => a.dataInicio < b.dataInicio ? -1 : 1);
+    ciclos.forEach(c => { c.estoqueBaixado = !!c.estoqueBaixado || ciclosBaixados.includes(c.id); });
     salvarLocal();
     await supaFetch("ciclos", { method: "POST", headers: { "apikey": CFG.supabaseAnonKey, "Authorization": "Bearer " + CFG.supabaseAnonKey, "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates" }, body: JSON.stringify(ciclos.map(paraBanco)) });
     const estoqueOk = await sincronizarEstoque();
-    statusSync(estoqueOk ? "Banco ligado\ntudo guardado" : "Banco ligado\nestoque no celular");
+    const pedidosOk = await sincronizarPedidos();
+    statusSync(estoqueOk && pedidosOk ? "Banco ligado\ntudo guardado" : "Banco ligado\nalgo só no celular");
   } catch(e){
     const estoqueOk = await sincronizarEstoque();
-    statusSync(estoqueOk ? "Banco ligado\ntudo guardado" : "Sem internet\n guardando no celular");
+    const pedidosOk = await sincronizarPedidos();
+    statusSync(estoqueOk && pedidosOk ? "Banco ligado\ntudo guardado" : "Sem internet\nguardando no celular");
   }
   render();
 }
 async function excluirCiclo(c){
   const detalhe = fmt(c.litros,0) + " L desde " + fmtData(c.dataInicio) + (c.status === "fechado" ? " até " + fmtData(c.dataFim) : " (ainda rodando)");
-  const devolve = c.estoqueBaixado ? "\nOs " + fmt(c.litros,0) + " L voltam automaticamente para o estoque." : "";
+  const devolve = (c.estoqueBaixado || ciclosBaixados.includes(c.id)) ? "\nOs " + fmt(c.litros,0) + " L voltam automaticamente para o estoque." : "";
   if (!confirm("Excluir este ciclo?\n" + detalhe + "\nEle sai do histórico e do banco, sem volta." + devolve)) return;
   if (!excluidos.includes(c.id)) excluidos.push(c.id);
   ciclos = ciclos.filter(x => x.id !== c.id);
-  if (c.estoqueBaixado){
+  if (c.estoqueBaixado || ciclosBaixados.includes(c.id)){
+    ciclosBaixados = ciclosBaixados.filter(x => x !== c.id);
     const o = itemOleo();
     o.quantidade = Math.round((o.quantidade + c.litros) * 100) / 100;
     o.atualizadoEm = new Date().toISOString();
@@ -514,10 +595,12 @@ function mostrarCaixa(id){
 }
 function render(){
   const aberto = cicloAberto();
-  if (aberto && !ultimoFechado) mostrarAberto(aberto);
+  const emFechar = !$("fecharBox").classList.contains("oculto");
+  if (aberto && !ultimoFechado && !emFechar) mostrarAberto(aberto);
   else if (!aberto && !ultimoFechado) mostrarCaixa("abrirBox");
   renderHistorico();
   renderEstoque();
+  renderPedidos();
 }
 function atualizarEsperado(){
   const litros = parseFloat($("litros").value);
@@ -539,6 +622,7 @@ $("litros").addEventListener("input", atualizarEsperado);
 $("dataInicio").addEventListener("change", atualizarEsperado);
 
 $("btnAbrir").onclick = () => {
+  if (cicloAberto()){ $("erroAbrir").textContent = "Já tem um ciclo rodando. Fecha ele antes de abrir outro."; render(); return; }
   const litros = parseFloat($("litros").value), data = $("dataInicio").value;
   if (!data || !(litros > 0)){ $("erroAbrir").textContent = "Coloca a data e a quantidade em litros."; return; }
   const o = itemOleo();
@@ -551,7 +635,9 @@ $("btnAbrir").onclick = () => {
   o.quantidade = Math.round((o.quantidade - litros) * 100) / 100;
   o.atualizadoEm = new Date().toISOString();
   salvarEstoqueLocal();
-  ciclos.push({ id: uid(), litros, dataInicio: data, dataFim: null, dias: null, toneladasDia: null,
+  const novoCicloId = uid();
+  ciclosBaixados.push(novoCicloId);
+  ciclos.push({ id: novoCicloId, litros, dataInicio: data, dataFim: null, dias: null, toneladasDia: null,
     toneladasTotal: null, gt: null, litrosDia: null, status: "aberto", cor: null,
     estoqueBaixado: true,
     atualizadoEm: new Date().toISOString() });
@@ -681,17 +767,25 @@ function renderHistorico(){
   });
 }
 function trocarView(v){
+  $("viewInicio").classList.toggle("oculto", v !== "inicio");
   $("viewCiclo").classList.toggle("oculto", v !== "ciclo");
   $("viewEstoque").classList.toggle("oculto", v !== "estoque");
+  $("viewPedidos").classList.toggle("oculto", v !== "pedidos");
   $("viewHistorico").classList.toggle("oculto", v !== "historico");
+  $("navInicio").classList.toggle("ativo", v === "inicio");
   $("navCiclo").classList.toggle("ativo", v === "ciclo");
   $("navEstoque").classList.toggle("ativo", v === "estoque");
+  $("navPedidos").classList.toggle("ativo", v === "pedidos");
   $("navHistorico").classList.toggle("ativo", v === "historico");
   window.scrollTo(0,0);
 }
+$("navInicio").onclick = () => { renderInicio(); trocarView("inicio"); };
 $("navCiclo").onclick = () => trocarView("ciclo");
 $("navEstoque").onclick = () => { renderEstoque(); trocarView("estoque"); };
+$("navPedidos").onclick = () => { renderPedidos(); trocarView("pedidos"); };
 $("navHistorico").onclick = () => { renderHistorico(); trocarView("historico"); };
+$("btnInicioEstoque").onclick = () => { renderEstoque(); trocarView("estoque"); };
+$("btnInicioCiclo").onclick = () => trocarView("ciclo");
 
 /* ===== Tela do estoque ===== */
 function tamboresDoOleo(o){ return o.quantidade / o.litrosPorTambor; }
@@ -704,6 +798,7 @@ function renderEstoque(){
   if (document.activeElement !== $("ajusteTambores")) $("ajusteTambores").value = Math.round(tambores * 100) / 100;
   if (document.activeElement !== $("litrosPorTambor")) $("litrosPorTambor").value = o.litrosPorTambor;
   renderPecas();
+  renderInicio();
 }
 function mexerOleo(deltaLitros){
   const o = itemOleo();
@@ -781,13 +876,13 @@ function mexerPeca(i, delta){
   if (novo < 0) return;
   i.quantidade = novo;
   i.atualizadoEm = new Date().toISOString();
-  persistirEstoque(); renderPecas();
+  persistirEstoque(); renderPecas(); renderInicio();
 }
 async function excluirPeca(i){
   if (!confirm("Excluir esta peça do estoque?\n" + i.nome + (i.medida ? " · " + i.medida : "") + "\nEla sai do estoque e do banco, sem volta.")) return;
   if (!estoqueExcluidos.includes(i.id)) estoqueExcluidos.push(i.id);
   estoque = estoque.filter(x => x.id !== i.id);
-  salvarEstoqueLocal(); renderPecas();
+  salvarEstoqueLocal(); renderPecas(); renderInicio();
   if (temSupabase){
     try { await supaFetch("estoque_itens?id=eq." + i.id, { method: "DELETE" }); estoqueExcluidos = estoqueExcluidos.filter(x => x !== i.id); salvarEstoqueLocal(); }
     catch(e){ statusSync("Sem internet\nexclui do banco quando voltar"); }
@@ -804,7 +899,7 @@ $("btnAdicionarPeca").onclick = () => {
   estoque.push({ id: uid(), tipo: "peca", nome, medida, quantidade: qtd,
     litrosPorTambor: null, observacao: obs, atualizadoEm: new Date().toISOString() });
   $("pecaNome").value = ""; $("pecaMedida").value = ""; $("pecaQtd").value = ""; $("pecaObs").value = "";
-  persistirEstoque(); renderPecas(); fecharFolhaMaterial();
+  persistirEstoque(); renderPecas(); renderInicio(); fecharFolhaMaterial();
 };
 
 
@@ -921,6 +1016,391 @@ function baixarPDF(){
 }
 $("btnPdfHistorico").onclick = baixarPDF;
 $("btnPdfResultado").onclick = baixarPDF;
+
+
+/* ===== Página inicial visual: tambor + peças ===== */
+function normalizarTxt(t){
+  return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+function tipoDaPeca(i){
+  const t = normalizarTxt(i.nome + " " + (i.medida || ""));
+  if (t.includes("mangueira")) return "mangueira";
+  if (t.includes("conector")) return "conector";
+  if (t.includes("giga")) return "giga";
+  if (t.includes("bujao") && (t.includes("3/8") || t.includes("3 8"))) return "bujao38";
+  if (t.includes("bujao")) return "bujao14";
+  return "outro";
+}
+const PECAS_PADRAO = [
+  { tipo: "mangueira", nome: "Mangueira" },
+  { tipo: "conector", nome: "Conector" },
+  { tipo: "giga", nome: "Giga" },
+  { tipo: "bujao14", nome: "Bujão 1/4" },
+  { tipo: "bujao38", nome: "Bujão 3/8" }
+];
+function desenhoPeca(tipo){
+  const steel = "#d9d6ca", amber = "#ffb300", orange = "#ff7a00";
+  const abre = '<svg width="68" height="68" viewBox="0 0 64 64" fill="none" stroke-linecap="round" aria-hidden="true">';
+  if (tipo === "mangueira") return abre +
+    '<circle cx="27" cy="36" r="17" stroke="' + amber + '" stroke-width="5"/>' +
+    '<circle cx="27" cy="36" r="9.5" stroke="' + orange + '" stroke-width="4.5"/>' +
+    '<path d="M39 24 C46 17 50 14 54 12" stroke="' + amber + '" stroke-width="5"/>' +
+    '<path d="M52 6 L60 10 L57 17 L49 13 Z" fill="' + steel + '"/></svg>';
+  if (tipo === "conector") return abre +
+    '<path d="M4 26 L18 26 M4 32 L18 32 M4 38 L18 38" stroke="' + steel + '" stroke-width="3.5"/>' +
+    '<path d="M7 22 L11 42 M12 22 L16 42" stroke="' + steel + '" stroke-width="2.5"/>' +
+    '<path d="M24 18 L34 18 L38 32 L34 46 L24 46 L20 32 Z" fill="' + amber + '"/>' +
+    '<path d="M38 27 L58 27 M38 37 L58 37" stroke="' + orange + '" stroke-width="4"/>' +
+    '<path d="M44 24 L44 40 M50 24 L50 40 M56 24 L56 40" stroke="' + orange + '" stroke-width="3.5"/></svg>';
+  if (tipo === "giga") return abre +
+    '<circle cx="32" cy="10" r="5" fill="' + amber + '"/>' +
+    '<path d="M28 14 L36 14 L35 26 L29 26 Z" fill="' + steel + '"/>' +
+    '<path d="M22 30 L42 30 L46 40 L42 50 L22 50 L18 40 Z" fill="' + amber + '"/>' +
+    '<path d="M24 54 L40 54 M25 59 L39 59" stroke="' + orange + '" stroke-width="3.5"/></svg>';
+  if (tipo === "bujao14" || tipo === "bujao38"){
+    const esc = tipo === "bujao38" ? 1 : 0.72;
+    return abre + '<g transform="translate(32 34) scale(' + esc + ') translate(-32 -34)">' +
+      '<path d="M18 8 L46 8 L52 20 L46 32 L18 32 L12 20 Z" fill="' + amber + '"/>' +
+      '<path d="M20 34 L44 34 L42 58 L22 58 Z" fill="' + steel + '" opacity="0.9"/>' +
+      '<path d="M20 41 L44 37 M20.5 48 L43.5 44 M21 55 L43 51" stroke="#55534a" stroke-width="3"/></g></svg>';
+  }
+  return abre +
+    '<path d="M10 22 L32 12 L54 22 L54 46 L32 56 L10 46 Z" stroke="' + steel + '" stroke-width="4" stroke-linejoin="round"/>' +
+    '<path d="M10 22 L32 32 L54 22 M32 32 L32 56" stroke="' + steel + '" stroke-width="3.5"/>' +
+    '<path d="M32 36 C34.5 40 37 42.5 37 45.5 A5 5 0 0 1 27 45.5 C27 42.5 29.5 40 32 36 Z" stroke="' + amber + '" stroke-width="2.8" stroke-linejoin="round"/></svg>';
+}
+function desenhoTambor(litros, litrosPorTambor){
+  const nivel = litros <= 0 ? 0 : Math.min(litros / (litrosPorTambor || 200), 1);
+  const topo = 18, fundo = 142, altura = (fundo - topo) * nivel;
+  return '<svg width="100" height="128" viewBox="0 0 100 150" role="img" aria-label="Tambor de óleo com ' +
+    fmt(litros,0) + ' litros em estoque">' +
+    '<defs><linearGradient id="oleoTambor" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0%" stop-color="#ffc21a"/><stop offset="100%" stop-color="#ff6a00"/></linearGradient>' +
+    '<clipPath id="corteTambor"><rect x="14" y="' + topo + '" width="72" height="' + (fundo-topo) + '" rx="7"/></clipPath></defs>' +
+    '<rect x="14" y="' + topo + '" width="72" height="' + (fundo-topo) + '" rx="7" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.35)" stroke-width="2.5"/>' +
+    (nivel > 0 ? '<rect x="14" y="' + (fundo-altura) + '" width="72" height="' + altura + '" fill="url(#oleoTambor)" clip-path="url(#corteTambor)" opacity="0.92"/>' : "") +
+    '<ellipse cx="50" cy="' + topo + '" rx="36" ry="7" fill="rgba(255,255,255,0.10)" stroke="rgba(255,255,255,0.4)" stroke-width="2.5"/>' +
+    '<path d="M14 52 L86 52 M14 108 L86 108" stroke="rgba(0,0,0,0.35)" stroke-width="3"/>' +
+    '<path d="M50 62 C55 72 62 79 62 87 A12 12 0 0 1 38 87 C38 79 45 72 50 62 Z" fill="none" stroke="' +
+    (nivel > 0.45 ? "rgba(26,18,0,0.75)" : "#ffb300") + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+}
+function renderInicio(){
+  const o = itemOleo();
+  $("inicioTambor").innerHTML = desenhoTambor(o.quantidade, o.litrosPorTambor);
+  $("inicioLitros").innerHTML = fmt(o.quantidade, Number.isInteger(o.quantidade) ? 0 : 1) + " <small>L</small>";
+  $("inicioLitros").style.color = o.quantidade <= 0 ? "#ff6b6b" : "";
+  const tambores = tamboresDoOleo(o);
+  $("inicioTambores").textContent = o.quantidade <= 0
+    ? "Sem óleo em estoque. Atualize no Estoque."
+    : "= " + fmtTambores(tambores) + (Math.abs(tambores - 1) < 0.001 ? " tambor" : " tambores") +
+      " de " + fmt(o.litrosPorTambor,0) + " L";
+  const aberto = cicloAberto();
+  const btn = $("btnInicioCiclo");
+  if (aberto){
+    const dia = Math.floor(Math.max(0, new Date() - new Date(aberto.dataInicio + "T00:00:00")) / 86400000) + 1;
+    const esperado = diasEsperados(aberto.litros);
+    btn.innerHTML = "<span>● Ciclo rodando</span><span>" + fmt(aberto.litros,0) + " L · dia " + dia +
+      " de " + fmt(esperado, esperado % 1 ? 1 : 0) + "</span>";
+    btn.classList.remove("oculto");
+  } else btn.classList.add("oculto");
+  /* Peças reais do estoque + as 5 padrão que ainda não foram cadastradas (0, sem inventar). */
+  const reais = pecas().slice().sort((a,b) => a.nome.localeCompare(b.nome, "pt-BR"));
+  const tiposReais = new Set(reais.map(tipoDaPeca));
+  const cartoes = reais.map(i => ({ nome: i.nome + (i.medida ? " · " + i.medida : ""),
+    quantidade: i.quantidade, tipo: tipoDaPeca(i) }));
+  PECAS_PADRAO.forEach(p => { if (!tiposReais.has(p.tipo)) cartoes.push({ nome: p.nome, quantidade: 0, tipo: p.tipo }); });
+  const grade = $("gradePecas");
+  grade.innerHTML = "";
+  cartoes.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "cartao-peca";
+    b.setAttribute("aria-label", c.nome + ": " + fmt(c.quantidade,0) + " em estoque. Ir para o estoque");
+    b.innerHTML = desenhoPeca(c.tipo) + '<span class="nome">' + esc(c.nome) + "</span>" +
+      '<span class="qtd' + (c.quantidade <= 0 ? " zero" : "") + '">' +
+      fmt(c.quantidade, Number.isInteger(c.quantidade) ? 0 : 1) + "</span>" +
+      (c.quantidade <= 0 ? '<span class="sem">sem estoque</span>' : "");
+    b.onclick = () => { renderEstoque(); trocarView("estoque"); };
+    grade.appendChild(b);
+  });
+}
+
+/* ===== Pedidos da lubrificação =====
+   Celular primeiro; banco na tabela pedidos quando ela existir (SQL 03).
+   Sem a tabela, fica guardado no celular e o status avisa, sem travar. */
+const CHAVE_PEDIDOS = "lubritec-pedidos-v1";
+let pedidos = [];
+let pedidosExcluidos = [];
+let pedidoEditandoId = null;
+try { pedidosExcluidos = JSON.parse(localStorage.getItem(CHAVE_PEDIDOS + "-excluidos") || "[]"); } catch(e){ pedidosExcluidos = []; }
+try { pedidos = JSON.parse(localStorage.getItem(CHAVE_PEDIDOS) || "[]"); } catch(e){ pedidos = []; }
+if (!Array.isArray(pedidos)) pedidos = [];
+if (!Array.isArray(pedidosExcluidos)) pedidosExcluidos = [];
+pedidos = pedidos.filter(x => x && x.id && x.material);
+function salvarPedidosLocal(){
+  localStorage.setItem(CHAVE_PEDIDOS, JSON.stringify(pedidos));
+  localStorage.setItem(CHAVE_PEDIDOS + "-excluidos", JSON.stringify(pedidosExcluidos));
+}
+function pedidoParaBanco(x){
+  return { id: x.id, codigo: x.codigo, material: x.material, quantidade: x.quantidade,
+    aplicacao: x.aplicacao, ordem: x.ordem || 0, atualizado_em: x.atualizadoEm };
+}
+function pedidoDoBanco(r){
+  return { id: r.id, codigo: r.codigo || "", material: r.material || "",
+    quantidade: r.quantidade || "", aplicacao: r.aplicacao || "",
+    ordem: Number(r.ordem) || 0, atualizadoEm: r.atualizado_em };
+}
+function ordenarPedidos(){ pedidos.sort((a,b) => (a.ordem - b.ordem) || String(a.atualizadoEm).localeCompare(String(b.atualizadoEm))); }
+async function sincronizarPedidos(){
+  if (!temSupabase) return true;
+  try {
+    for (const id of pedidosExcluidos.slice()){
+      try { await supaFetch("pedidos?id=eq." + id, { method: "DELETE" }); pedidosExcluidos = pedidosExcluidos.filter(x => x !== id); } catch(e){}
+    }
+    salvarPedidosLocal();
+    const remotos = (await supaFetch("pedidos?select=*")).map(pedidoDoBanco)
+      .filter(x => !pedidosExcluidos.includes(x.id));
+    const mapa = {};
+    remotos.forEach(x => mapa[x.id] = x);
+    pedidos.forEach(x => { if (!mapa[x.id] || new Date(x.atualizadoEm) > new Date(mapa[x.id].atualizadoEm)) mapa[x.id] = x; });
+    pedidos = Object.values(mapa);
+    ordenarPedidos();
+    salvarPedidosLocal();
+    if (pedidos.length){
+      await supaFetch("pedidos", { method: "POST",
+        headers: { "apikey": CFG.supabaseAnonKey, "Authorization": "Bearer " + CFG.supabaseAnonKey, "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates" },
+        body: JSON.stringify(pedidos.map(pedidoParaBanco)) });
+    }
+    return true;
+  } catch(e){ return false; }
+}
+function persistirPedidos(){ salvarPedidosLocal(); sincronizar(); }
+function limparFormPedido(){
+  pedidoEditandoId = null;
+  $("pedidoCodigo").value = ""; $("pedidoMaterial").value = "";
+  $("pedidoQuantidade").value = ""; $("pedidoAplicacao").value = "";
+  $("erroPedido").textContent = "";
+  $("pedidoFormTitulo").textContent = "Novo pedido";
+  $("btnSalvarPedido").textContent = "ADICIONAR PEDIDO";
+  $("btnCancelarEdicaoPedido").classList.add("oculto");
+}
+$("btnCancelarEdicaoPedido").onclick = limparFormPedido;
+$("btnSalvarPedido").onclick = () => {
+  const codigo = $("pedidoCodigo").value.trim();
+  const material = $("pedidoMaterial").value.trim();
+  const quantidade = $("pedidoQuantidade").value.trim();
+  const aplicacao = $("pedidoAplicacao").value.trim();
+  if (!codigo){ $("erroPedido").textContent = "Coloca o código do material."; return; }
+  if (!material){ $("erroPedido").textContent = "Coloca o material."; return; }
+  if (!quantidade){ $("erroPedido").textContent = "Coloca a quantidade."; return; }
+  if (!aplicacao){ $("erroPedido").textContent = "Coloca a aplicação, para onde o material vai."; return; }
+  if (pedidoEditandoId){
+    const x = pedidos.find(p => p.id === pedidoEditandoId);
+    if (x){ x.codigo = codigo; x.material = material; x.quantidade = quantidade;
+      x.aplicacao = aplicacao; x.atualizadoEm = new Date().toISOString(); }
+  } else {
+    const maiorOrdem = pedidos.reduce((m,x) => Math.max(m, x.ordem || 0), 0);
+    pedidos.push({ id: uid(), codigo, material, quantidade, aplicacao,
+      ordem: maiorOrdem + 1, atualizadoEm: new Date().toISOString() });
+  }
+  ordenarPedidos();
+  limparFormPedido();
+  persistirPedidos(); renderPedidos();
+};
+async function excluirPedido(x){
+  if (!confirm("Apagar este pedido da lista?\n" + x.material + " · Cód. " + x.codigo + "\nEle sai da lista e do PDF, sem volta.")) return;
+  if (!pedidosExcluidos.includes(x.id)) pedidosExcluidos.push(x.id);
+  pedidos = pedidos.filter(p => p.id !== x.id);
+  if (pedidoEditandoId === x.id) limparFormPedido();
+  salvarPedidosLocal(); renderPedidos();
+  if (temSupabase){
+    try { await supaFetch("pedidos?id=eq." + x.id, { method: "DELETE" });
+      pedidosExcluidos = pedidosExcluidos.filter(id => id !== x.id); salvarPedidosLocal(); }
+    catch(e){ statusSync("Sem internet\nexclui do banco quando voltar"); }
+  }
+}
+function renderPedidos(){
+  ordenarPedidos();
+  $("pedidosTotal").textContent = pedidos.length === 0 ? "Nenhum pedido na lista ainda."
+    : pedidos.length === 1 ? "1 pedido na lista." : pedidos.length + " pedidos na lista.";
+  $("pedidosPdfBox").classList.toggle("oculto", pedidos.length === 0);
+  const box = $("listaPedidos");
+  if (!pedidos.length){
+    box.innerHTML = '<div class="vazio">Lista vazia.<br>Cadastra o primeiro pedido acima. Ele fica guardado aqui, na sequência, para sair no PDF.</div>';
+    return;
+  }
+  box.innerHTML = "";
+  pedidos.forEach((x, idx) => {
+    const div = document.createElement("div");
+    div.className = "pedido";
+    div.innerHTML = '<div class="topo"><div class="mat"><b>' + (idx+1) + '.</b> ' + esc(x.material) + "</div>" +
+      '<span class="cod">Cód. ' + esc(x.codigo) + "</span></div>" +
+      "<p><strong>Quantidade:</strong> " + esc(x.quantidade) + "</p>" +
+      "<p><strong>Aplicação:</strong> " + esc(x.aplicacao) + "</p>" +
+      '<div class="acoes"><button class="corrigir">Corrigir</button><button class="apagar">Apagar</button></div>';
+    div.querySelector(".corrigir").onclick = () => {
+      pedidoEditandoId = x.id;
+      $("pedidoCodigo").value = x.codigo; $("pedidoMaterial").value = x.material;
+      $("pedidoQuantidade").value = x.quantidade; $("pedidoAplicacao").value = x.aplicacao;
+      $("erroPedido").textContent = "";
+      $("pedidoFormTitulo").textContent = "Corrigir pedido";
+      $("btnSalvarPedido").textContent = "SALVAR CORREÇÃO";
+      $("btnCancelarEdicaoPedido").classList.remove("oculto");
+      window.scrollTo(0,0);
+    };
+    div.querySelector(".apagar").onclick = () => excluirPedido(x);
+    box.appendChild(div);
+  });
+}
+
+/* ===== PDF dos pedidos (tabela, sem biblioteca) ===== */
+function pdfLarguraTexto(s, tam, bold){
+  let w = 0;
+  for (const ch of s){
+    if (ch === " ") w += 0.28;
+    else if (/[0-9]/.test(ch)) w += 0.56;
+    else if (/[IJiljtf]/.test(ch)) w += 0.3;
+    else if (/[MWmw]/.test(ch)) w += 0.86;
+    else if (/[A-ZÁÉÍÓÚÂÊÔÃÕÇ]/.test(ch)) w += 0.67;
+    else if (/[.,:;|/·-]/.test(ch)) w += 0.3;
+    else w += 0.52;
+  }
+  return w * tam * (bold ? 1.04 : 1);
+}
+function pdfQuebrar(s, larguraMax, tam, bold){
+  const linhas = [];
+  let linha = "";
+  for (const palavra of String(s || "").trim().split(/\s+/).filter(Boolean)){
+    const cand = linha ? linha + " " + palavra : palavra;
+    if (pdfLarguraTexto(cand, tam, bold) <= larguraMax){ linha = cand; continue; }
+    if (linha) linhas.push(linha);
+    if (pdfLarguraTexto(palavra, tam, bold) <= larguraMax) linha = palavra;
+    else {
+      let resto = palavra;
+      while (pdfLarguraTexto(resto, tam, bold) > larguraMax && resto.length > 1){
+        let corte = resto.length - 1;
+        while (corte > 1 && pdfLarguraTexto(resto.slice(0, corte), tam, bold) > larguraMax) corte--;
+        linhas.push(resto.slice(0, corte));
+        resto = resto.slice(corte);
+      }
+      linha = resto;
+    }
+  }
+  if (linha) linhas.push(linha);
+  return linhas.length ? linhas : [""];
+}
+function pdfEscapar(s){
+  return String(s || "").replace(/•/g, "\x95").replace(/—/g, "\x97").replace(/–/g, "\x96")
+    .replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/…/g, "...")
+    .replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+}
+function montarPdfPaginas(paginas){
+  const idsPagina = paginas.map((_, i) => 5 + i * 2);
+  const objetos = [];
+  objetos[0] = "<< /Type /Catalog /Pages 2 0 R >>";
+  objetos[1] = "<< /Type /Pages /Kids [" + idsPagina.map(id => id + " 0 R").join(" ") + "] /Count " + paginas.length + " >>";
+  objetos[2] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+  objetos[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+  paginas.forEach((conteudo, i) => {
+    const stream = conteudo.join("\n");
+    objetos[4 + i * 2] = "<< /Length " + stream.length + " >>\nstream\n" + stream + "\nendstream";
+    objetos[5 + i * 2] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents " + (5 + i * 2) +
+      " 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>";
+  });
+  let pdf = "%PDF-1.4\n"; const offsets = [];
+  objetos.forEach((o, i) => { offsets[i] = pdf.length; pdf += (i+1) + " 0 obj\n" + o + "\nendobj\n"; });
+  const xref = pdf.length;
+  pdf += "xref\n0 " + (objetos.length+1) + "\n0000000000 65535 f \n";
+  offsets.forEach(off => pdf += String(off).padStart(10,"0") + " 00000 n \n");
+  pdf += "trailer\n<< /Size " + (objetos.length+1) + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF";
+  return new Blob([pdf], { type: "application/pdf" });
+}
+function baixarPdfPedidos(){
+  ordenarPedidos();
+  if (!pedidos.length){ alert("Cadastra um pedido primeiro, aí o PDF sai com a lista."); return; }
+  const W = 595, M = 48, CW = W - 2 * M;
+  const escuro = "0.1 0.1 0.09", cinza = "0.42 0.42 0.4", laranja = "1 0.5 0";
+  const linhaCinza = "0.85 0.85 0.82", fundoAlt = "0.97 0.97 0.95", branco = "1 1 1";
+  const paginas = [];
+  let cmds = [], y = 0;
+  function texto(str, x, yy, tam, bold, cor, alinhar){
+    const w = pdfLarguraTexto(str, tam, bold);
+    const xx = alinhar === "right" ? x - w : alinhar === "center" ? x - w / 2 : x;
+    cmds.push("BT /" + (bold ? "F2" : "F1") + " " + tam + " Tf " + (cor || escuro) + " rg " +
+      xx.toFixed(1) + " " + yy.toFixed(1) + " Td (" + pdfEscapar(str) + ") Tj ET");
+  }
+  function retangulo(x, yy, w, h, cor){
+    cmds.push(cor + " rg " + x.toFixed(1) + " " + yy.toFixed(1) + " " + w.toFixed(1) + " " + h.toFixed(1) + " re f");
+  }
+  function linhaH(x, yy, w, cor, esp){
+    cmds.push(cor + " RG " + (esp || 0.8) + " w " + x + " " + yy + " m " + (x + w).toFixed(1) + " " + yy + " l S");
+  }
+  function cabecalho(){
+    cmds = []; paginas.push(cmds);
+    cmds.push(laranja + " RG 2.4 w 1 J 1 j 60 800 m 66 788 72 780 72 770 c 72 760 48 760 48 770 c 48 780 54 788 60 800 c S");
+    texto("LUBRI", 82, 772, 21, true, escuro);
+    texto("TEC", 82 + pdfLarguraTexto("LUBRI", 21, true), 772, 21, true, laranja);
+    texto("Pedidos da lubrificação industrial da Usina Santo Ângelo", 82, 756, 9.5, false, cinza);
+    texto("PEDIDOS", W - M, 784, 11, true, laranja, "right");
+    const agora = new Date();
+    texto("Gerado em " + fmtData(hojeISO()) + " " + String(agora.getHours()).padStart(2,"0") + ":" +
+      String(agora.getMinutes()).padStart(2,"0"), W - M, 768, 9.5, false, cinza, "right");
+    linhaH(M, 742, 64, laranja, 2.5);
+    linhaH(M + 64, 742, CW - 64, linhaCinza, 1);
+    y = 712;
+  }
+  const colunas = [
+    { rotulo: "Nº", largura: 32 }, { rotulo: "CÓDIGO", largura: 88 },
+    { rotulo: "PRODUTO", largura: 168 }, { rotulo: "QUANTIDADE", largura: 82 },
+    { rotulo: "APLICAÇÃO", largura: 129 }
+  ];
+  const colX = []; let acumulado = M;
+  colunas.forEach(c => { colX.push(acumulado); acumulado += c.largura; });
+  function cabecalhoTabela(){
+    retangulo(M, y - 24, CW, 24, escuro);
+    colunas.forEach((c, i) => texto(c.rotulo, colX[i] + 7, y - 16, 9.5, true, branco));
+    y -= 24;
+  }
+  cabecalho();
+  texto("Pedidos da lubrificação industrial", M, y, 21, true, escuro); y -= 26;
+  texto("da Usina Santo Ângelo", M, y, 21, true, escuro); y -= 22;
+  texto(pedidos.length === 1 ? "Total: 1 item" : "Total: " + pedidos.length + " itens", M, y, 11, false, cinza); y -= 16;
+  cabecalhoTabela();
+  pedidos.forEach((x, idx) => {
+    const celulas = [String(idx + 1), x.codigo, x.material, x.quantidade, x.aplicacao];
+    const quebradas = celulas.map((cel, i) => pdfQuebrar(cel, colunas[i].largura - 14, 10, i === 1));
+    const maxLinhas = Math.max.apply(null, quebradas.map(l => l.length));
+    const alturaLinha = maxLinhas * 13 + 12;
+    if (y - alturaLinha < 58){
+      cabecalho();
+      texto("Pedidos (continuação)", M, y, 14, true, escuro); y -= 16;
+      cabecalhoTabela();
+    }
+    if (idx % 2 === 1) retangulo(M, y - alturaLinha, CW, alturaLinha, fundoAlt);
+    quebradas.forEach((linhas, i) => {
+      linhas.forEach((linha, li) => texto(linha, colX[i] + 7, y - 17 - li * 13, 10, i === 1, i === 0 ? cinza : escuro));
+    });
+    colunas.forEach((c, i) => {
+      cmds.push(linhaCinza + " RG 0.6 w " + colX[i] + " " + y + " m " + colX[i] + " " + (y - alturaLinha) + " l S");
+      if (i === colunas.length - 1)
+        cmds.push(linhaCinza + " RG 0.6 w " + (colX[i] + c.largura) + " " + y + " m " + (colX[i] + c.largura) + " " + (y - alturaLinha) + " l S");
+    });
+    linhaH(M, y - alturaLinha, CW, linhaCinza, 0.6);
+    y -= alturaLinha;
+  });
+  paginas.forEach((pagina, i) => {
+    cmds = pagina;
+    linhaH(M, 44, CW, linhaCinza, 1);
+    texto("Lubritec · Pedidos da lubrificação industrial da Usina Santo Ângelo", M, 30, 8.5, false, cinza);
+    texto("Página " + (i + 1) + " de " + paginas.length, W - M, 30, 8.5, false, cinza, "right");
+  });
+  const blob = montarPdfPaginas(paginas);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "lubritec-pedidos-" + hojeISO() + ".pdf";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+$("btnPdfPedidos").onclick = baixarPdfPedidos;
 
 /* ===== PWA offline ===== */
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
