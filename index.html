@@ -161,6 +161,37 @@
   .pedido .acoes{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
   .pedido .acoes button{background:#222228;border:0;color:#f5f2ec;border-radius:12px;padding:11px 16px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}
   .pedido .acoes .apagar{color:#ff6b6b}
+  .grade-oleos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .cartao-oleo{background:#16161a;border:1px solid #26262c;border-radius:20px;color:#f5f2ec;font-family:inherit;padding:16px 10px;text-align:center;cursor:pointer;min-width:0}
+  .cartao-oleo .nome{display:block;font-size:16px;font-weight:900;line-height:1.3}
+  .cartao-oleo .uso{display:block;color:#9a958c;font-size:12px;font-weight:700;margin-top:2px}
+  .cartao-oleo .qtd{display:block;font-size:34px;font-weight:900;line-height:1.15;color:#ffb35c;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .cartao-oleo .qtd.zero{color:#ff6b6b}
+  .cartao-oleo .tamb{display:block;color:#b7b1a6;font-size:13px;font-weight:700}
+  .grade-categorias{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .cartao-categoria{background:#16161a;border:1px solid #26262c;border-radius:20px;color:#f5f2ec;font-family:inherit;padding:18px 10px;text-align:center;cursor:pointer;min-width:0}
+  .cartao-categoria .nome{display:block;font-size:17px;font-weight:900;margin-top:4px}
+  .cartao-categoria .qtd{display:block;font-size:38px;font-weight:900;line-height:1.1;color:#ffb35c;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .cartao-categoria .unidade{display:block;color:#9a958c;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.6px}
+  .detalhe-inicio{margin-top:16px}
+  .detalhe-inicio .voltar{background:none;border:0;color:#ffb35c;font-family:inherit;font-size:15px;font-weight:900;padding:8px 0;cursor:pointer}
+  .grade-graxas{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+  .cartao-graxa{width:calc((100% - 20px)/3);min-width:0;background:#101013;border:1px solid #26262c;border-radius:16px;padding:14px 6px;text-align:center}
+  .cartao-graxa .nome{display:flex;align-items:center;justify-content:center;min-height:42px;font-size:14px;font-weight:900;line-height:1.25;overflow-wrap:anywhere}
+  .cartao-graxa .qtd{display:block;font-size:30px;font-weight:900;line-height:1.1;color:#ffb35c;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .cartao-graxa .qtd.zero{color:#ff6b6b}
+  .cartao-graxa .unidade{display:block;color:#9a958c;font-size:11px;font-weight:800;text-transform:uppercase}
+  .mais-menos-linha{display:flex;justify-content:center;gap:6px;margin-top:10px}
+  .mais-menos-linha button{width:40px;height:36px;border-radius:11px;border:1px solid #2c2c33;background:#222228;color:#f5f2ec;font-size:20px;font-weight:900;cursor:pointer;font-family:inherit}
+  .mais-menos-linha button:active{background:#ffb300;color:#161006}
+  .btn-corrigir{background:none;border:0;color:#b7b1a6;font-family:inherit;font-size:12px;font-weight:800;padding:9px 4px 0;cursor:pointer}
+  .oleo-extra{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .oleo-extra .card{margin-bottom:16px;padding:18px 12px;text-align:center}
+  .oleo-extra .nome{font-size:17px;font-weight:900;line-height:1.3}
+  .oleo-extra .uso{color:#9a958c;font-size:12px;font-weight:700;margin-top:2px}
+  .oleo-extra .qtd{font-size:36px;font-weight:900;color:#ffb35c;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .oleo-extra .qtd.zero{color:#ff6b6b}
+  .oleo-extra .tamb{color:#b7b1a6;font-size:13px;font-weight:700}
   .btn-voltar-folha{display:block;width:100%;background:none;border:0;color:#b7b1a6;font-family:inherit;font-size:15px;font-weight:800;padding:15px;cursor:pointer}
 </style>
 </head>
@@ -178,17 +209,18 @@
       <div class="inicio-oleo">
         <div id="inicioTambor"></div>
         <div class="info">
-          <div class="rotulo">Óleo em estoque</div>
+          <div class="rotulo">Óleo 17000 · moenda</div>
           <div class="litros" id="inicioLitros">0 <small>L</small></div>
           <div class="tamb" id="inicioTambores"></div>
           <button class="btn-mini" id="btnInicioEstoque">Atualizar estoque</button>
         </div>
       </div>
     </div>
+    <div class="grade-oleos" id="gradeOleosExtras"></div>
     <button class="ciclo-rodando oculto" id="btnInicioCiclo"></button>
-    <h1 style="font-size:22px">Peças em estoque</h1>
-    <div class="grade-pecas" id="gradePecas"></div>
-    <p class="aviso">Toque numa peça para mexer no estoque. Peça nova cadastrada aparece aqui.</p>
+    <div class="grade-categorias" id="gradeCategorias"></div>
+    <div class="detalhe-inicio oculto" id="detalheInicio"></div>
+    <p class="aviso">Toque num card para ver o detalhe exato e mexer no estoque.</p>
   </section>
 
   <!-- CICLO -->
@@ -270,7 +302,7 @@
 
     <div class="card">
       <div class="estoque-total">
-        <div class="rotulo">Óleo em estoque</div>
+        <div class="rotulo">Óleo 17000 · moenda</div>
         <div class="numero" id="oleoLitros">0 <small>L</small></div>
         <div class="tambores" id="oleoTambores"></div>
       </div>
@@ -293,6 +325,10 @@
       </details>
     </div>
 
+    <div class="oleo-extra" id="estoqueOleosExtras"></div>
+    <h2 class="secao-titulo">Graxas</h2>
+    <p class="sub" id="graxasTotalEstoque"></p>
+    <div class="grade-graxas" id="gradeGraxasEstoque"></div>
     <button class="btn-materiais" id="btnMateriais" aria-expanded="false">Materiais <span class="seta">▾</span></button>
     <div id="listaPecas" class="oculto"></div>
   </section>
@@ -525,7 +561,7 @@ async function excluirCiclo(c){
 }
 function persistir(){ salvarLocal(); sincronizar(); }
 
-/* ===== Estoque: óleo (litros/tambores) + peças =====
+/* ===== Estoque: óleo 17000 + óleos 25000/W68 + graxas (kg) + peças =====
    Uma tabela só, estoque_itens. O óleo é um item fixo (id fixo, nunca exclui):
    quantidade = litros em estoque; tambores = litros / litrosPorTambor.
    Peças: quantidade = unidades, com medida e observação. */
@@ -547,6 +583,37 @@ function itemOleo(){
   return o;
 }
 itemOleo();
+const GRAXAS_PADRAO = ["Renolite","Copalub","LTG","MPFBI","Toar Vapor","Tribotec","Sapire","Cinta Plex","Turmalina","Alimentícia"];
+const OLEOS_EXTRAS = [
+  { id: "00000000-0000-4000-8000-000000000201", tipo: "oleo25000", nome: "Óleo 25000", uso: "moenda · rodete" },
+  { id: "00000000-0000-4000-8000-000000000202", tipo: "oleow68", nome: "Óleo W68", uso: "só estoque" }
+];
+function garantirItensPadrao(){
+  GRAXAS_PADRAO.forEach((nome, idx) => {
+    const id = "00000000-0000-4000-8000-000000000" + String(101 + idx);
+    if (!estoque.some(i => i.id === id))
+      estoque.push({ id, tipo: "graxa", nome, medida: "kg", quantidade: 0,
+        litrosPorTambor: null, observacao: nome === "Sapire" ? "caldeira" : "",
+        atualizadoEm: "1970-01-01T00:00:00.000Z" });
+  });
+  OLEOS_EXTRAS.forEach(o => {
+    if (!estoque.some(i => i.id === o.id))
+      estoque.push({ id: o.id, tipo: o.tipo, nome: o.nome, medida: "", quantidade: 0,
+        litrosPorTambor: 200, observacao: o.uso, atualizadoEm: "1970-01-01T00:00:00.000Z" });
+  });
+  estoque.forEach(i => {
+    if (!(i.quantidade >= 0)) i.quantidade = 0;
+    if ((i.tipo === "oleo25000" || i.tipo === "oleow68") && !(i.litrosPorTambor > 0)) i.litrosPorTambor = 200;
+  });
+}
+garantirItensPadrao();
+function graxas(){ garantirItensPadrao(); return estoque.filter(i => i.tipo === "graxa")
+  .sort((a,b) => {
+    const ia = GRAXAS_PADRAO.indexOf(a.nome), ib = GRAXAS_PADRAO.indexOf(b.nome);
+    if (ia >= 0 || ib >= 0) return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+    return a.nome.localeCompare(b.nome, "pt-BR");
+  }); }
+function oleosExtras(){ garantirItensPadrao(); return OLEOS_EXTRAS.map(o => estoque.find(i => i.id === o.id)).filter(Boolean); }
 function salvarEstoqueLocal(){
   localStorage.setItem(CHAVE_ESTOQUE, JSON.stringify(estoque));
   localStorage.setItem(CHAVE_ESTOQUE + "-excluidos", JSON.stringify(estoqueExcluidos));
@@ -575,12 +642,18 @@ async function sincronizarEstoque(){
     remotos.forEach(i => mapa[i.id] = i);
     estoque.forEach(i => { if (!mapa[i.id] || new Date(i.atualizadoEm) > new Date(mapa[i.id].atualizadoEm)) mapa[i.id] = i; });
     estoque = Object.values(mapa);
-    itemOleo();
+    itemOleo(); garantirItensPadrao();
     salvarEstoqueLocal();
-    await supaFetch("estoque_itens", { method: "POST",
+    const enviar = itens => supaFetch("estoque_itens", { method: "POST",
       headers: { "apikey": CFG.supabaseAnonKey, "Authorization": "Bearer " + CFG.supabaseAnonKey, "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates" },
-      body: JSON.stringify(estoque.map(estoqueParaBanco)) });
-    return true;
+      body: JSON.stringify(itens.map(estoqueParaBanco)) });
+    try { await enviar(estoque); return true; }
+    catch(e){
+      /* SQL 04 ainda não rodado: graxas/óleos novos ficam no celular,
+         mas óleo 17000 e peças continuam sincronizando normalmente. */
+      await enviar(estoque.filter(i => i.tipo === "oleo" || i.tipo === "peca"));
+      return false;
+    }
   } catch(e){ return false; }
 }
 function persistirEstoque(){ salvarEstoqueLocal(); sincronizar(); }
@@ -797,6 +870,8 @@ function renderEstoque(){
   $("oleoTambores").textContent = "= " + fmtTambores(tambores) + (Math.abs(tambores - 1) < 0.001 ? " tambor" : " tambores");
   if (document.activeElement !== $("ajusteTambores")) $("ajusteTambores").value = Math.round(tambores * 100) / 100;
   if (document.activeElement !== $("litrosPorTambor")) $("litrosPorTambor").value = o.litrosPorTambor;
+  renderOleosExtrasEstoque();
+  renderGraxasEstoque();
   renderPecas();
   renderInicio();
 }
@@ -1084,16 +1159,183 @@ function desenhoTambor(litros, litrosPorTambor){
     '<path d="M50 62 C55 72 62 79 62 87 A12 12 0 0 1 38 87 C38 79 45 72 50 62 Z" fill="none" stroke="' +
     (nivel > 0.45 ? "rgba(26,18,0,0.75)" : "#ffb300") + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 }
+let detalheInicioAberto = null;
+function desenhoBaldeGraxa(){
+  return '<svg width="58" height="58" viewBox="0 0 64 64" fill="none" stroke-linecap="round" aria-hidden="true">' +
+    '<path d="M14 20 L50 20 L46 56 L18 56 Z" fill="#222228" stroke="#d9d6ca" stroke-width="3" stroke-linejoin="round"/>' +
+    '<ellipse cx="32" cy="20" rx="18" ry="5" fill="#ffb300"/>' +
+    '<path d="M32 31 C35 36 38 39 38 43 A6 6 0 0 1 26 43 C26 39 29 36 32 31 Z" stroke="#ffb300" stroke-width="2.8" stroke-linejoin="round"/></svg>';
+}
+function fmtQtd(n){ return fmt(n, Number.isInteger(n) ? 0 : 1); }
+function mexerItemEstoque(item, delta){
+  const novo = Math.round((item.quantidade + delta) * 100) / 100;
+  if (novo < 0) return;
+  item.quantidade = novo;
+  item.atualizadoEm = new Date().toISOString();
+  persistirEstoque(); renderEstoque();
+}
+function corrigirItemEstoque(item, unidade){
+  const atual = String(item.quantidade).replace(".", ",");
+  const resp = prompt("Quantidade exata de " + item.nome + " (" + unidade + "):", atual);
+  if (resp === null) return;
+  const valor = parseFloat(String(resp).replace(",", "."));
+  if (!(valor >= 0)){ alert("Coloca uma quantidade válida, zero ou maior."); return; }
+  item.quantidade = Math.round(valor * 100) / 100;
+  item.atualizadoEm = new Date().toISOString();
+  persistirEstoque(); renderEstoque();
+}
+function cartaoGraxa(g){
+  const div = document.createElement("div");
+  div.className = "cartao-graxa";
+  div.innerHTML = '<span class="nome">' + esc(g.nome) + (g.observacao ? "<br><small>" + esc(g.observacao) + "</small>" : "") + "</span>" +
+    '<span class="qtd' + (g.quantidade <= 0 ? " zero" : "") + '">' + fmtQtd(g.quantidade) + "</span>" +
+    '<span class="unidade">kg</span>' +
+    '<div class="mais-menos-linha"><button aria-label="Tirar 1 kg de ' + esc(g.nome) + '">−</button>' +
+    '<button aria-label="Somar 1 kg de ' + esc(g.nome) + '">+</button></div>' +
+    '<button class="btn-corrigir">Corrigir</button>';
+  const botoes = div.querySelectorAll(".mais-menos-linha button");
+  botoes[0].onclick = () => mexerItemEstoque(g, -1);
+  botoes[1].onclick = () => mexerItemEstoque(g, 1);
+  div.querySelector(".btn-corrigir").onclick = () => corrigirItemEstoque(g, "kg");
+  return div;
+}
+function renderGraxasEm(box){
+  box.innerHTML = "";
+  graxas().forEach(g => box.appendChild(cartaoGraxa(g)));
+}
+function renderGraxasEstoque(){
+  const total = graxas().reduce((t,g) => t + g.quantidade, 0);
+  $("graxasTotalEstoque").textContent = "Total: " + fmtQtd(total) + " kg";
+  renderGraxasEm($("gradeGraxasEstoque"));
+}
+function cartaoOleoExtra(o, noEstoque){
+  const def = OLEOS_EXTRAS.find(x => x.id === o.id) || {};
+  const tambores = o.quantidade / (o.litrosPorTambor || 200);
+  const rotuloTambores = "= " + fmtTambores(tambores) + (Math.abs(tambores - 1) < 0.001 ? " tambor" : " tambores");
+  if (!noEstoque){
+    const b = document.createElement("button");
+    b.className = "cartao-oleo";
+    b.setAttribute("aria-label", o.nome + ": " + fmtQtd(o.quantidade) + " litros em estoque. Ir para o estoque");
+    b.innerHTML = '<span class="nome">' + esc(o.nome) + '</span><span class="uso">' + esc(def.uso || "só estoque") + "</span>" +
+      '<span class="qtd' + (o.quantidade <= 0 ? " zero" : "") + '">' + fmtQtd(o.quantidade) + " L</span>" +
+      '<span class="tamb">' + rotuloTambores + "</span>";
+    b.onclick = () => { renderEstoque(); trocarView("estoque"); };
+    return b;
+  }
+  const div = document.createElement("div");
+  div.className = "card";
+  div.innerHTML = '<div class="nome">' + esc(o.nome) + '</div><div class="uso">' + esc(def.uso || "só estoque") + "</div>" +
+    '<div class="qtd' + (o.quantidade <= 0 ? " zero" : "") + '">' + fmtQtd(o.quantidade) + " L</div>" +
+    '<div class="tamb">' + rotuloTambores + " de " + fmt(o.litrosPorTambor || 200,0) + " L</div>" +
+    '<div class="mais-menos-linha"><button aria-label="Tirar 1 tambor de ' + esc(o.nome) + '">−</button>' +
+    '<button aria-label="Somar 1 tambor de ' + esc(o.nome) + '">+</button></div>' +
+    '<button class="btn-corrigir">Corrigir litros</button>';
+  const botoes = div.querySelectorAll(".mais-menos-linha button");
+  botoes[0].onclick = () => mexerItemEstoque(o, -(o.litrosPorTambor || 200));
+  botoes[1].onclick = () => mexerItemEstoque(o, o.litrosPorTambor || 200);
+  div.querySelector(".btn-corrigir").onclick = () => corrigirItemEstoque(o, "litros");
+  return div;
+}
+function renderOleosExtrasEstoque(){
+  const box = $("estoqueOleosExtras");
+  box.innerHTML = "";
+  oleosExtras().forEach(o => box.appendChild(cartaoOleoExtra(o, true)));
+}
+function mangueiras(){ return pecas().filter(i => tipoDaPeca(i) === "mangueira"); }
+function pecasAvulsas(){ return pecas().filter(i => tipoDaPeca(i) !== "mangueira"); }
+function linhaDetalhePeca(i){
+  const div = document.createElement("div");
+  div.className = "peca";
+  const detalhe = [i.medida, i.observacao].filter(Boolean).map(esc).join(" · ");
+  div.innerHTML = desenhoPeca(tipoDaPeca(i)) + '<div class="meio"><strong>' + esc(i.nome) + "</strong>" +
+    (detalhe ? "<span>" + detalhe + "</span>" : "") + "</div>" +
+    '<div class="qtd"><strong>' + fmtQtd(i.quantidade) + "</strong><span>em estoque</span></div>" +
+    '<div class="mais-menos"><button aria-label="Aumentar quantidade">+</button><button aria-label="Diminuir quantidade">−</button></div>';
+  const botoes = div.querySelectorAll(".mais-menos button");
+  botoes[0].onclick = () => mexerPeca(i, 1);
+  botoes[1].onclick = () => mexerPeca(i, -1);
+  return div;
+}
+function renderDetalheInicio(){
+  const box = $("detalheInicio");
+  if (!detalheInicioAberto){ box.classList.add("oculto"); box.innerHTML = ""; return; }
+  box.classList.remove("oculto");
+  box.innerHTML = "";
+  const voltar = document.createElement("button");
+  voltar.className = "voltar"; voltar.textContent = "‹ Voltar";
+  voltar.onclick = () => { detalheInicioAberto = null; renderInicio(); };
+  box.appendChild(voltar);
+  const titulo = document.createElement("h1");
+  titulo.style.fontSize = "22px";
+  box.appendChild(titulo);
+  if (detalheInicioAberto === "graxas"){
+    const total = graxas().reduce((t,g) => t + g.quantidade, 0);
+    titulo.textContent = "Graxas · " + fmtQtd(total) + " kg";
+    const grade = document.createElement("div");
+    grade.className = "grade-graxas";
+    box.appendChild(grade);
+    renderGraxasEm(grade);
+    const form = document.createElement("div");
+    form.className = "card";
+    form.style.marginTop = "16px";
+    form.innerHTML = '<h2 style="font-size:18px;font-weight:900">Outra graxa</h2>' +
+      '<label for="novaGraxaNome">Nome da graxa</label><input type="text" id="novaGraxaNome" placeholder="Ex.: Graxa nova">' +
+      '<label for="novaGraxaKg">Quantidade (kg)</label><input type="number" id="novaGraxaKg" inputmode="decimal" min="0" placeholder="Ex.: 20">' +
+      '<div class="erro" id="erroNovaGraxa"></div>' +
+      '<button class="btn btn-laranja" id="btnNovaGraxa">CADASTRAR GRAXA</button>';
+    box.appendChild(form);
+    form.querySelector("#btnNovaGraxa").onclick = () => {
+      const nome = form.querySelector("#novaGraxaNome").value.trim();
+      const kg = parseFloat(form.querySelector("#novaGraxaKg").value);
+      if (!nome){ form.querySelector("#erroNovaGraxa").textContent = "Coloca o nome da graxa."; return; }
+      if (!(kg >= 0)){ form.querySelector("#erroNovaGraxa").textContent = "Coloca a quantidade em kg. Ex.: 20."; return; }
+      if (graxas().some(g => normalizarTxt(g.nome) === normalizarTxt(nome))){
+        form.querySelector("#erroNovaGraxa").textContent = "Essa graxa já está na lista. Ajusta a quantidade no card dela."; return;
+      }
+      estoque.push({ id: uid(), tipo: "graxa", nome, medida: "kg", quantidade: kg,
+        litrosPorTambor: null, observacao: "", atualizadoEm: new Date().toISOString() });
+      persistirEstoque(); renderEstoque();
+    };
+  } else if (detalheInicioAberto === "mangueiras"){
+    const lista = mangueiras().sort((a,b) => a.nome.localeCompare(b.nome, "pt-BR"));
+    titulo.textContent = "Mangueiras · " + fmtQtd(lista.reduce((t,i) => t + i.quantidade, 0));
+    if (!lista.length) box.insertAdjacentHTML("beforeend", '<div class="vazio">Nenhuma mangueira cadastrada ainda.<br>Cadastra em Estoque → Adicionar material → Outros.</div>');
+    lista.forEach(i => box.appendChild(linhaDetalhePeca(i)));
+  } else if (detalheInicioAberto === "pecas"){
+    const lista = pecasAvulsas().sort((a,b) => a.nome.localeCompare(b.nome, "pt-BR"));
+    titulo.textContent = "Peças · " + fmtQtd(lista.reduce((t,i) => t + i.quantidade, 0));
+    lista.forEach(i => box.appendChild(linhaDetalhePeca(i)));
+    const tiposReais = new Set(lista.map(tipoDaPeca));
+    const faltantes = PECAS_PADRAO.filter(p => p.tipo !== "mangueira" && !tiposReais.has(p.tipo));
+    if (faltantes.length){
+      const grade = document.createElement("div");
+      grade.className = "grade-pecas";
+      faltantes.forEach(p => {
+        const b = document.createElement("button");
+        b.className = "cartao-peca";
+        b.innerHTML = desenhoPeca(p.tipo) + '<span class="nome">' + esc(p.nome) + '</span><span class="qtd zero">0</span><span class="sem">sem estoque</span>';
+        b.onclick = () => { renderEstoque(); trocarView("estoque"); };
+        grade.appendChild(b);
+      });
+      box.appendChild(grade);
+    }
+    if (!lista.length && !faltantes.length)
+      box.insertAdjacentHTML("beforeend", '<div class="vazio">Nenhuma peça cadastrada ainda.</div>');
+  }
+}
 function renderInicio(){
   const o = itemOleo();
   $("inicioTambor").innerHTML = desenhoTambor(o.quantidade, o.litrosPorTambor);
-  $("inicioLitros").innerHTML = fmt(o.quantidade, Number.isInteger(o.quantidade) ? 0 : 1) + " <small>L</small>";
+  $("inicioLitros").innerHTML = fmtQtd(o.quantidade) + " <small>L</small>";
   $("inicioLitros").style.color = o.quantidade <= 0 ? "#ff6b6b" : "";
   const tambores = tamboresDoOleo(o);
   $("inicioTambores").textContent = o.quantidade <= 0
-    ? "Sem óleo em estoque. Atualize no Estoque."
+    ? "Sem óleo 17000 em estoque. Atualize no Estoque."
     : "= " + fmtTambores(tambores) + (Math.abs(tambores - 1) < 0.001 ? " tambor" : " tambores") +
       " de " + fmt(o.litrosPorTambor,0) + " L";
+  const gradeOleos = $("gradeOleosExtras");
+  gradeOleos.innerHTML = "";
+  oleosExtras().forEach(x => gradeOleos.appendChild(cartaoOleoExtra(x, false)));
   const aberto = cicloAberto();
   const btn = $("btnInicioCiclo");
   if (aberto){
@@ -1103,25 +1345,32 @@ function renderInicio(){
       " de " + fmt(esperado, esperado % 1 ? 1 : 0) + "</span>";
     btn.classList.remove("oculto");
   } else btn.classList.add("oculto");
-  /* Peças reais do estoque + as 5 padrão que ainda não foram cadastradas (0, sem inventar). */
-  const reais = pecas().slice().sort((a,b) => a.nome.localeCompare(b.nome, "pt-BR"));
-  const tiposReais = new Set(reais.map(tipoDaPeca));
-  const cartoes = reais.map(i => ({ nome: i.nome + (i.medida ? " · " + i.medida : ""),
-    quantidade: i.quantidade, tipo: tipoDaPeca(i) }));
-  PECAS_PADRAO.forEach(p => { if (!tiposReais.has(p.tipo)) cartoes.push({ nome: p.nome, quantidade: 0, tipo: p.tipo }); });
-  const grade = $("gradePecas");
+  const totalGraxas = graxas().reduce((t,g) => t + g.quantidade, 0);
+  const totalMangueiras = mangueiras().reduce((t,i) => t + i.quantidade, 0);
+  const totalPecas = pecasAvulsas().reduce((t,i) => t + i.quantidade, 0);
+  const categorias = [
+    { chave: "graxas", nome: "Graxas", qtd: totalGraxas, unidade: "kg no total", desenho: desenhoBaldeGraxa() },
+    { chave: "mangueiras", nome: "Mangueiras", qtd: totalMangueiras, unidade: "no total", desenho: desenhoPeca("mangueira") },
+    { chave: "pecas", nome: "Peças", qtd: totalPecas, unidade: "no total", desenho: desenhoPeca("conector") },
+    { chave: "pedidos", nome: "Pedidos", qtd: pedidos.length, unidade: pedidos.length === 1 ? "pedido" : "pedidos", desenho: desenhoPeca("outro") }
+  ];
+  const grade = $("gradeCategorias");
   grade.innerHTML = "";
-  cartoes.forEach(c => {
+  categorias.forEach(c => {
     const b = document.createElement("button");
-    b.className = "cartao-peca";
-    b.setAttribute("aria-label", c.nome + ": " + fmt(c.quantidade,0) + " em estoque. Ir para o estoque");
-    b.innerHTML = desenhoPeca(c.tipo) + '<span class="nome">' + esc(c.nome) + "</span>" +
-      '<span class="qtd' + (c.quantidade <= 0 ? " zero" : "") + '">' +
-      fmt(c.quantidade, Number.isInteger(c.quantidade) ? 0 : 1) + "</span>" +
-      (c.quantidade <= 0 ? '<span class="sem">sem estoque</span>' : "");
-    b.onclick = () => { renderEstoque(); trocarView("estoque"); };
+    b.className = "cartao-categoria";
+    b.setAttribute("aria-label", c.nome + ": " + fmtQtd(c.qtd) + " " + c.unidade);
+    b.innerHTML = c.desenho + '<span class="nome">' + c.nome + '</span><span class="qtd">' + fmtQtd(c.qtd) +
+      '</span><span class="unidade">' + c.unidade + "</span>";
+    b.onclick = () => {
+      if (c.chave === "pedidos"){ renderPedidos(); trocarView("pedidos"); return; }
+      detalheInicioAberto = detalheInicioAberto === c.chave ? null : c.chave;
+      renderInicio();
+      if (detalheInicioAberto) $("detalheInicio").scrollIntoView({ behavior: "smooth", block: "start" });
+    };
     grade.appendChild(b);
   });
+  renderDetalheInicio();
 }
 
 /* ===== Pedidos da lubrificação =====
@@ -1220,6 +1469,7 @@ async function excluirPedido(x){
 }
 function renderPedidos(){
   ordenarPedidos();
+  renderInicio();
   $("pedidosTotal").textContent = pedidos.length === 0 ? "Nenhum pedido na lista ainda."
     : pedidos.length === 1 ? "1 pedido na lista." : pedidos.length + " pedidos na lista.";
   $("pedidosPdfBox").classList.toggle("oculto", pedidos.length === 0);
