@@ -1382,12 +1382,12 @@ function renderDetalheInicio(){
       box.appendChild(vazio);
     }
     lista.forEach(i => box.appendChild(linhaDetalhePeca(i)));
-  } else if (detalheInicioAberto === "pecas"){
+  } else if (detalheInicioAberto === "pecas" || detalheInicioAberto === "outros"){
     const lista = pecasAvulsas().sort((a,b) => a.nome.localeCompare(b.nome, "pt-BR"));
-    titulo.textContent = "Peças · " + fmtQtd(lista.reduce((t,i) => t + i.quantidade, 0));
+    titulo.textContent = "Outros materiais · " + fmtQtd(pecas().reduce((t,i) => t + i.quantidade, 0));
     const formPeca = document.createElement("div");
     formPeca.className = "card";
-    formPeca.innerHTML = '<h2 style="font-size:18px;font-weight:900">Novo material</h2>' +
+    formPeca.innerHTML = '<h2 style="font-size:18px;font-weight:900">Cadastrar novo produto</h2>' +
       '<label for="novaPecaNome">Nome do material</label><input type="text" id="novaPecaNome" placeholder="Ex.: Conector 1/4">' +
       '<label for="novaPecaMedida">Medida / tamanho</label><input type="text" id="novaPecaMedida" placeholder="Ex.: 1/4">' +
       '<label for="novaPecaQtd">Quantidade</label><input type="number" id="novaPecaQtd" inputmode="numeric" min="0" placeholder="Ex.: 3">' +
@@ -1406,6 +1406,9 @@ function renderDetalheInicio(){
         litrosPorTambor: null, observacao: obs, atualizadoEm: new Date().toISOString() });
       persistirEstoque(); renderEstoque();
     };
+    const titMang = document.createElement("h2"); titMang.className = "secao-titulo"; titMang.textContent = "Mangueiras"; box.appendChild(titMang);
+    mangueiras().sort((a,b) => a.nome.localeCompare(b.nome, "pt-BR")).forEach(i => box.appendChild(linhaDetalhePeca(i)));
+    const titPecas = document.createElement("h2"); titPecas.className = "secao-titulo"; titPecas.textContent = "Peças"; box.appendChild(titPecas);
     lista.forEach(i => box.appendChild(linhaDetalhePeca(i)));
     const tiposReais = new Set(lista.map(tipoDaPeca));
     const faltantes = PECAS_PADRAO.filter(p => p.tipo !== "mangueira" && !tiposReais.has(p.tipo));
@@ -1452,8 +1455,7 @@ function renderInicio(){
   const totalPecas = pecasAvulsas().reduce((t,i) => t + i.quantidade, 0);
   const categorias = [
     { chave: "graxas", nome: "Graxas", qtd: totalGraxas, unidade: "kg no total", desenho: desenhoBaldeGraxa() },
-    { chave: "mangueiras", nome: "Mangueiras", qtd: totalMangueiras, unidade: "no total", desenho: desenhoPeca("mangueira") },
-    { chave: "pecas", nome: "Peças", qtd: totalPecas, unidade: "no total", desenho: desenhoPeca("conector") },
+    { chave: "outros", nome: "Outros materiais", qtd: totalMangueiras + totalPecas, unidade: "no total", desenho: desenhoPeca("conector") },
     { chave: "pedidos", nome: "Pedidos", qtd: pedidos.length, unidade: pedidos.length === 1 ? "pedido" : "pedidos", desenho: desenhoPeca("outro") }
   ];
   const grade = $("gradeCategorias");
