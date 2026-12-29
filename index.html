@@ -1263,7 +1263,7 @@ function cartaoOleoExtra(o, noEstoque){
       '<span class="galao">' + desenhoTambor(o.quantidade, o.litrosPorTambor || 200, "inicio" + o.tipo, 72, 92) + "</span>" +
       '<span class="qtd' + (o.quantidade <= 0 ? " zero" : "") + '">' + fmtQtd(o.quantidade) + " L</span>" +
       '<span class="tamb">' + rotuloTambores + "</span>";
-    b.onclick = () => { renderEstoque(); trocarView("estoque"); };
+    b.onclick = () => { const campo = formPeca.querySelector("#novaPecaNome"); campo.value = p.nome; formPeca.scrollIntoView({ behavior: "smooth", block: "start" }); campo.focus(); };
     return b;
   }
   const div = document.createElement("div");
@@ -1385,6 +1385,27 @@ function renderDetalheInicio(){
   } else if (detalheInicioAberto === "pecas"){
     const lista = pecasAvulsas().sort((a,b) => a.nome.localeCompare(b.nome, "pt-BR"));
     titulo.textContent = "Peças · " + fmtQtd(lista.reduce((t,i) => t + i.quantidade, 0));
+    const formPeca = document.createElement("div");
+    formPeca.className = "card";
+    formPeca.innerHTML = '<h2 style="font-size:18px;font-weight:900">Novo material</h2>' +
+      '<label for="novaPecaNome">Nome do material</label><input type="text" id="novaPecaNome" placeholder="Ex.: Conector 1/4">' +
+      '<label for="novaPecaMedida">Medida / tamanho</label><input type="text" id="novaPecaMedida" placeholder="Ex.: 1/4">' +
+      '<label for="novaPecaQtd">Quantidade</label><input type="number" id="novaPecaQtd" inputmode="numeric" min="0" placeholder="Ex.: 3">' +
+      '<label for="novaPecaObs">Observação</label><input type="text" id="novaPecaObs" placeholder="Ex.: fica na prateleira de cima">' +
+      '<div class="erro" id="erroNovaPeca"></div>' +
+      '<button class="btn btn-laranja" id="btnNovaPeca">CADASTRAR MATERIAL</button>';
+    box.appendChild(formPeca);
+    formPeca.querySelector("#btnNovaPeca").onclick = () => {
+      const nome = formPeca.querySelector("#novaPecaNome").value.trim();
+      const medida = formPeca.querySelector("#novaPecaMedida").value.trim();
+      const qtd = parseFloat(formPeca.querySelector("#novaPecaQtd").value);
+      const obs = formPeca.querySelector("#novaPecaObs").value.trim();
+      if (!nome){ formPeca.querySelector("#erroNovaPeca").textContent = "Coloca o nome do material."; return; }
+      if (!(qtd >= 0)){ formPeca.querySelector("#erroNovaPeca").textContent = "Coloca a quantidade em estoque. Ex.: 3."; return; }
+      estoque.push({ id: uid(), tipo: "peca", nome, medida, quantidade: qtd,
+        litrosPorTambor: null, observacao: obs, atualizadoEm: new Date().toISOString() });
+      persistirEstoque(); renderEstoque();
+    };
     lista.forEach(i => box.appendChild(linhaDetalhePeca(i)));
     const tiposReais = new Set(lista.map(tipoDaPeca));
     const faltantes = PECAS_PADRAO.filter(p => p.tipo !== "mangueira" && !tiposReais.has(p.tipo));
@@ -1395,7 +1416,7 @@ function renderDetalheInicio(){
         const b = document.createElement("button");
         b.className = "cartao-peca";
         b.innerHTML = desenhoPeca(p.tipo) + '<span class="nome">' + esc(p.nome) + '</span><span class="qtd zero">0</span><span class="sem">sem estoque</span>';
-        b.onclick = () => { renderEstoque(); trocarView("estoque"); };
+        b.onclick = () => { const campo = formPeca.querySelector("#novaPecaNome"); campo.value = p.nome; formPeca.scrollIntoView({ behavior: "smooth", block: "start" }); campo.focus(); };
         grade.appendChild(b);
       });
       box.appendChild(grade);
